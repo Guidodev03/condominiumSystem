@@ -1,0 +1,26 @@
+# Registro IA
+
+Diario de trabajo con la IA (Claude Code, modelo Claude Opus 5.5), para la sección 7.6 de la memoria.
+Una entrada por tarea: qué hizo la IA, qué decidió el usuario (incluido lo que rechazó), errores detectados y qué se verificó a mano.
+
+## 2026-11-23 — Análisis, diseño y plan
+
+- **IA:** analizó la ficha, propuso PWA frente a app nativa, el stack y el esquema de seguridad, y escribió el diseño y el plan.
+- **Usuario:**
+  - eligió Astro para la vitrina (para aprenderlo) en lugar de hacerlo todo con Vite como sugería la IA;
+  - eligió Supabase local con Docker;
+  - eligió el acceso con QR para los residentes y email + contraseña para el estudio;
+  - eligió Telegram para los avisos;
+  - eligió la metodología Augmented Coding + AI Pair Programming, y que él no escribe código.
+- **Verificado a mano:** versiones en el registro npm (`npm view`) y compatibilidad de las peer dependencies (vite-plugin-pwa 2.0 admite Vite 8; @astrojs/node 11 requiere Astro ≥ 7.2).
+
+## 2026-11-23 — Task 1: monorepo y Supabase local
+
+- **IA:** creó el monorepo con npm workspaces, las dos apps mínimas, `supabase init` y `scripts/env.mjs`.
+- **Comprobado:** `supabase status -o json` (CLI 3.3.0) devuelve **tanto** `ANON_KEY`/`SERVICE_ROLE_KEY` (JWT) **como** `PUBLISHABLE_KEY`/`SECRET_KEY`. `env.mjs` usa las primeras y, si faltan, las segundas.
+- **Decisión de la IA, para revisar:**
+  - `enable_signup = false` en `supabase/config.toml`: nadie puede registrarse por su cuenta y todas las cuentas las crea el estudio (o el seed);
+  - se quitó `dotenv`, que la IA había añadido en un primer momento, porque no hacía falta.
+- **Incidencia:** Docker (OrbStack) estaba apagado. `supabase start` falla sin Docker en marcha, así que el README tiene que decirlo.
+- **Descubierto:** cuando `astro dev` (Astro 7) detecta que lo ejecuta un agente de IA (variables `AI_AGENT`, `CLAUDECODE`), arranca **en segundo plano** y se detiene con `astro dev stop`. Desde la terminal del usuario arranca normal, en primer plano. Se comprobó lanzándolo sin esas variables. Ojo al verificar los servidores desde la IA.
+- **Verificado:** `npm run setup` termina con código 0; la PWA responde en :5173 («Il Pianerottolo») y la vitrina en :4321; `npm test` no encuentra tests y sale con código 0, como se esperaba en esta tarea.
