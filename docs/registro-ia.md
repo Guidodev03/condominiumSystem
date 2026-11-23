@@ -24,3 +24,17 @@ Una entrada por tarea: qué hizo la IA, qué decidió el usuario (incluido lo qu
 - **Incidencia:** Docker (OrbStack) estaba apagado. `supabase start` falla sin Docker en marcha, así que el README tiene que decirlo.
 - **Descubierto:** cuando `astro dev` (Astro 7) detecta que lo ejecuta un agente de IA (variables `AI_AGENT`, `CLAUDECODE`), arranca **en segundo plano** y se detiene con `astro dev stop`. Desde la terminal del usuario arranca normal, en primer plano. Se comprobó lanzándolo sin esas variables. Ojo al verificar los servidores desde la IA.
 - **Verificado:** `npm run setup` termina con código 0; la PWA responde en :5173 («Il Pianerottolo») y la vitrina en :4321; `npm test` no encuentra tests y sale con código 0, como se esperaba en esta tarea.
+
+## 2026-11-23 — Task 2: esquema, RLS y tests de aislamiento (V3)
+
+- **IA:** escribió primero 17 tests de integración contra el Supabase local (en rojo: 17/17 fallan porque no hay tablas ni usuarios). Después escribió las 3 migraciones (esquema, RLS + storage, funciones) y el seed. Resultado: 17/17 en verde, también al ejecutarlos varias veces seguidas.
+- **Error de la IA detectado por los tests:** en dos tests buscaba el usuario por email en mayúsculas (`ROSSI01@…`), pero Supabase Auth guarda los emails **en minúsculas**. Se corrigió el test, que ahora busca por `codice` en `profili`. El código de producción no se tocó.
+- **Prueba de que los tests sirven (sabotaje):** se cambió a mano la política de lectura de `documenti` por `using (true)`, es decir, «todos ven todo». Resultado: **3 tests en rojo** (`residente vede solo documenti della sua palazzina`, `select per id … → vuoto`, `residente in due palazzine …`). Después, `npm run reset` y otra vez 17/17.
+- **Prueba a mano con curl** (evidencia para la pregunta V3 de la ficha), como ROSSI01 (Via Milano):
+  - `GET /rest/v1/documenti?id=eq.<doc de Viale Venezia>` → `[]`
+  - `GET /storage/v1/object/authenticated/documenti/<palazzina Venezia>/<doc>.pdf` → `404 Object not found`. Storage no dice «prohibido», dice «no existe»: no revela ni siquiera que el archivo está ahí.
+  - Control: un documento de Via Milano → devuelve el título.
+- **Decisiones de la IA, para revisar:**
+  - todos los datos de demostración en un solo archivo (`scripts/dati-demo.mjs`), compartido por el seed y los tests; no hay `seed.sql`;
+  - emails del personal en el dominio `.test` (reservado, no existe), para no usar un dominio real;
+  - los precios iniciales (90/160/240 €) los propuso la IA y **el usuario los confirmó**.

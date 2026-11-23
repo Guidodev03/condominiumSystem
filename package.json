@@ -5,7 +5,8 @@
   "workspaces": ["apps/*"],
   "engines": { "node": ">=24" },
   "scripts": {
-    "setup": "npx supabase start && npx supabase db reset && node scripts/env.mjs",
+    "setup": "npx supabase start && npx supabase db reset && node scripts/env.mjs && node scripts/seed.mjs",
+    "reset": "npx supabase db reset && node scripts/seed.mjs",
     "env": "node scripts/env.mjs",
     "dev": "concurrently -n pwa,vetrina -c blue,magenta \"npm run dev -w apps/pianerottolo\" \"npm run dev -w apps/vetrina\"",
     "test": "vitest run"
