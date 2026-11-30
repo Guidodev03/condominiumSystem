@@ -96,3 +96,19 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - **Verificato:** `tsc` senza errori; suite completa 45/45; build riuscito, cache iniziale sempre 13 voci (484 KB).
 
 - **Verificato a mano dall'utente** (2026-11-30): menu hamburger a 390×844 con Sara, apertura e chiusura del drawer: tutto a posto.
+
+## 2026-11-30 — Task 5: compressione foto e coda offline (R2, V2)
+
+- **IA:** prima 16 test (`foto.test.ts`, `coda.test.ts`), in rosso perché i moduli non esistevano; poi `foto.ts` e `coda.ts` con `idb`. Verde 16/16, suite completa 61/61, `tsc` senza errori.
+- **Verificato a mano contro il Supabase locale, prima di scrivere il codice** (script con ROSSI01):
+  - un `upsert` normale di una segnalazione già esistente **fallisce** con `42501` (RLS): il residente non ha il permesso UPDATE. Il piano diceva «upsert»; serve `ignoreDuplicates: true` (= `ON CONFLICT DO NOTHING`), che al secondo tentativo risponde senza errore;
+  - una seconda upload sullo stesso percorso risponde `status 400`, `statusCode '409'`, «The resource already exists»: è questo che il codice riconosce come «già inviata».
+  - Lo script ha lasciato nel database locale una segnalazione di prova («prova duplicati»): sparisce con `npm run reset`.
+- **Prova che i test servono (sabotaggio):** tolto il salvataggio in IndexedDB dopo ogni foto inviata → **2 test in rosso** (le foto già inviate venivano ricaricate). Ripristinato → di nuovo verde.
+- **Decisioni dell'IA, da rivedere:**
+  - la compressione non la fa `accoda`: la farà la schermata della Task 6 prima di accodare (così `accoda` resta semplice e si testa senza immagini);
+  - l'autore della segnalazione è chi è entrato nel momento dell'invio (letto dalla sessione), non salvato in coda;
+  - al primo errore la sincronizzazione si ferma e riprova al giro dopo (all'avvio, all'evento `online`, ogni 15 s), senza tentativi a raffica;
+  - un solo giro di sincronizzazione alla volta, per non caricare due volte la stessa foto;
+  - una foto non decodificabile (HEIC) va in coda così com'è, con il suo tipo reale, anche se il percorso finisce in `.jpg`.
+- **Da verificare nella Task 6** (serve la schermata): 4 foto vere da più di 6 MB in modalità Offline e misura di MB e tempi.
