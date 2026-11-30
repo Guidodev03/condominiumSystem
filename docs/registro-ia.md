@@ -1,51 +1,51 @@
 # Registro IA
 
-Diario de trabajo con la IA (Claude Code, modelo Claude Opus 5.5), para la sección 7.6 de la memoria.
-Una entrada por tarea: qué hizo la IA, qué decidió el usuario (incluido lo que rechazó), errores detectados y qué se verificó a mano.
+Diario di lavoro con l'IA (Claude Code, modello Claude Opus 5.5), per la sezione 7.6 della relazione.
+Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò che ha scartato), errori individuati e cosa è stato verificato a mano.
 
-## 2026-11-23 — Análisis, diseño y plan
+## 2026-11-23 — Analisi, progettazione e piano
 
-- **IA:** analizó la ficha, propuso PWA frente a app nativa, el stack y el esquema de seguridad, y escribió el diseño y el plan.
-- **Usuario:**
-  - eligió Astro para la vitrina (para aprenderlo) en lugar de hacerlo todo con Vite como sugería la IA;
-  - eligió Supabase local con Docker;
-  - eligió el acceso con QR para los residentes y email + contraseña para el estudio;
-  - eligió Telegram para los avisos;
-  - eligió la metodología Augmented Coding + AI Pair Programming, y que él no escribe código.
-- **Verificado a mano:** versiones en el registro npm (`npm view`) y compatibilidad de las peer dependencies (vite-plugin-pwa 2.0 admite Vite 8; @astrojs/node 11 requiere Astro ≥ 7.2).
+- **IA:** ha analizzato la scheda, ha proposto una PWA invece di un'app nativa, lo stack e lo schema di sicurezza, e ha scritto il documento di progettazione e il piano.
+- **Utente:**
+  - ha scelto Astro per la vetrina (per impararlo) invece di fare tutto con Vite come suggeriva l'IA;
+  - ha scelto Supabase locale con Docker;
+  - ha scelto l'accesso con QR per i residenti ed email + password per lo studio;
+  - ha scelto Telegram per le notifiche;
+  - ha scelto la metodologia Augmented Coding + AI Pair Programming, e di non scrivere codice.
+- **Verificato a mano:** versioni nel registro npm (`npm view`) e compatibilità delle peer dependencies (vite-plugin-pwa 2.0 supporta Vite 8; @astrojs/node 11 richiede Astro ≥ 7.2).
 
-## 2026-11-23 — Task 1: monorepo y Supabase local
+## 2026-11-23 — Task 1: monorepo e Supabase locale
 
-- **IA:** creó el monorepo con npm workspaces, las dos apps mínimas, `supabase init` y `scripts/env.mjs`.
-- **Comprobado:** `supabase status -o json` (CLI 3.3.0) devuelve **tanto** `ANON_KEY`/`SERVICE_ROLE_KEY` (JWT) **como** `PUBLISHABLE_KEY`/`SECRET_KEY`. `env.mjs` usa las primeras y, si faltan, las segundas.
-- **Decisión de la IA, para revisar:**
-  - `enable_signup = false` en `supabase/config.toml`: nadie puede registrarse por su cuenta y todas las cuentas las crea el estudio (o el seed);
-  - se quitó `dotenv`, que la IA había añadido en un primer momento, porque no hacía falta.
-- **Incidencia:** Docker (OrbStack) estaba apagado. `supabase start` falla sin Docker en marcha, así que el README tiene que decirlo.
-- **Descubierto:** cuando `astro dev` (Astro 7) detecta que lo ejecuta un agente de IA (variables `AI_AGENT`, `CLAUDECODE`), arranca **en segundo plano** y se detiene con `astro dev stop`. Desde la terminal del usuario arranca normal, en primer plano. Se comprobó lanzándolo sin esas variables. Ojo al verificar los servidores desde la IA.
-- **Verificado:** `npm run setup` termina con código 0; la PWA responde en :5173 («Il Pianerottolo») y la vitrina en :4321; `npm test` no encuentra tests y sale con código 0, como se esperaba en esta tarea.
+- **IA:** ha creato il monorepo con npm workspaces, le due app minime, `supabase init` e `scripts/env.mjs`.
+- **Verificato:** `supabase status -o json` (CLI 3.3.0) restituisce **sia** `ANON_KEY`/`SERVICE_ROLE_KEY` (JWT) **sia** `PUBLISHABLE_KEY`/`SECRET_KEY`. `env.mjs` usa le prime e, se mancano, le seconde.
+- **Decisioni dell'IA, da rivedere:**
+  - `enable_signup = false` in `supabase/config.toml`: nessuno può registrarsi da solo e tutti gli account li crea lo studio (o il seed);
+  - è stato tolto `dotenv`, che l'IA aveva aggiunto all'inizio, perché non serviva.
+- **Problema:** Docker (OrbStack) era spento. `supabase start` fallisce se Docker non è avviato, quindi il README deve dirlo.
+- **Scoperto:** quando `astro dev` (Astro 7) rileva che lo sta eseguendo un agente IA (variabili `AI_AGENT`, `CLAUDECODE`), parte **in background** e si ferma con `astro dev stop`. Dal terminale dell'utente parte normalmente, in primo piano. Verificato lanciandolo senza quelle variabili. Attenzione quando l'IA verifica i server.
+- **Verificato:** `npm run setup` termina con codice 0; la PWA risponde su :5173 («Il Pianerottolo») e la vetrina su :4321; `npm test` non trova test ed esce con codice 0, come previsto in questo task.
 
-## 2026-11-23 — Task 2: esquema, RLS y tests de aislamiento (V3)
+## 2026-11-23 — Task 2: schema, RLS e test di isolamento (V3)
 
-- **IA:** escribió primero 17 tests de integración contra el Supabase local (en rojo: 17/17 fallan porque no hay tablas ni usuarios). Después escribió las 3 migraciones (esquema, RLS + storage, funciones) y el seed. Resultado: 17/17 en verde, también al ejecutarlos varias veces seguidas.
-- **Error de la IA detectado por los tests:** en dos tests buscaba el usuario por email en mayúsculas (`ROSSI01@…`), pero Supabase Auth guarda los emails **en minúsculas**. Se corrigió el test, que ahora busca por `codice` en `profili`. El código de producción no se tocó.
-- **Prueba de que los tests sirven (sabotaje):** se cambió a mano la política de lectura de `documenti` por `using (true)`, es decir, «todos ven todo». Resultado: **3 tests en rojo** (`residente vede solo documenti della sua palazzina`, `select per id … → vuoto`, `residente in due palazzine …`). Después, `npm run reset` y otra vez 17/17.
-- **Prueba a mano con curl** (evidencia para la pregunta V3 de la ficha), como ROSSI01 (Via Milano):
-  - `GET /rest/v1/documenti?id=eq.<doc de Viale Venezia>` → `[]`
-  - `GET /storage/v1/object/authenticated/documenti/<palazzina Venezia>/<doc>.pdf` → `404 Object not found`. Storage no dice «prohibido», dice «no existe»: no revela ni siquiera que el archivo está ahí.
-  - Control: un documento de Via Milano → devuelve el título.
-- **Decisiones de la IA, para revisar:**
-  - todos los datos de demostración en un solo archivo (`scripts/dati-demo.mjs`), compartido por el seed y los tests; no hay `seed.sql`;
-  - emails del personal en el dominio `.test` (reservado, no existe), para no usar un dominio real;
-  - los precios iniciales (90/160/240 €) los propuso la IA y **el usuario los confirmó**.
+- **IA:** ha scritto prima 17 test di integrazione contro il Supabase locale (in rosso: 17/17 falliscono perché non ci sono tabelle né utenti). Poi ha scritto le 3 migrazioni (schema, RLS + storage, funzioni) e il seed. Risultato: 17/17 in verde, anche eseguendoli più volte di seguito.
+- **Errore dell'IA individuato dai test:** in due test cercava l'utente per email in maiuscolo (`ROSSI01@…`), ma Supabase Auth salva le email **in minuscolo**. È stato corretto il test, che ora cerca per `codice` in `profili`. Il codice di produzione non è stato toccato.
+- **Prova che i test servono (sabotaggio):** è stata cambiata a mano la policy di lettura di `documenti` in `using (true)`, cioè «tutti vedono tutto». Risultato: **3 test in rosso** (`residente vede solo documenti della sua palazzina`, `select per id … → vuoto`, `residente in due palazzine …`). Poi `npm run reset` e di nuovo 17/17.
+- **Prova a mano con curl** (evidenza per la domanda V3 della scheda), come ROSSI01 (Via Milano):
+  - `GET /rest/v1/documenti?id=eq.<doc di Viale Venezia>` → `[]`
+  - `GET /storage/v1/object/authenticated/documenti/<palazzina Venezia>/<doc>.pdf` → `404 Object not found`. Lo storage non dice «vietato», dice «non esiste»: non rivela nemmeno che il file c'è.
+  - Controllo: un documento di Via Milano → restituisce il titolo.
+- **Decisioni dell'IA, da rivedere:**
+  - tutti i dati demo in un unico file (`scripts/dati-demo.mjs`), condiviso dal seed e dai test; non c'è `seed.sql`;
+  - email del personale nel dominio `.test` (riservato, non esiste), per non usare un dominio reale;
+  - i prezzi iniziali (90/160/240 €) li ha proposti l'IA e **l'utente li ha confermati**.
 
-## 2026-11-23 — Task 3: shell de la PWA y acceso
+## 2026-11-23 — Task 3: shell della PWA e accesso
 
-- **IA:** tests de `parseCodiceQR` y `emailResidente` (rojo → verde, 10 tests); manifest PWA, service worker (`vite-plugin-pwa`), rutas por rol, pantallas Entra / Benvenuto / Login studio, CSS de accesibilidad (texto de 20 px, botones ≥ 56 px, foco amarillo visible).
-- **Decisiones de la IA, para revisar:**
-  - icono generado con un script (tres escalones blancos sobre verde);
-  - teléfono del estudio de ejemplo `030 1234567`;
-  - si el QR no es válido, el mensaje no habla de «error» sino de qué hacer («Chiama lo studio»);
-  - el secreto se borra de la barra de direcciones en cuanto la entrada funciona.
-- **Verificado:** `tsc` sin errores; `vite build` genera `sw.js` con 13 archivos en caché (477 KB); suite completa 27/27.
-- **Pendiente de verificar a mano** (la IA no tiene navegador en esta sesión): el recorrido QR → sesión persistente y el login del estudio, en el navegador del usuario.
+- **IA:** test di `parseCodiceQR` ed `emailResidente` (rosso → verde, 10 test); manifest PWA, service worker (`vite-plugin-pwa`), rotte per ruolo, schermate Entra / Benvenuto / Login studio, CSS di accessibilità (testo da 20 px, pulsanti ≥ 56 px, focus giallo visibile).
+- **Decisioni dell'IA, da rivedere:**
+  - icona generata con uno script (tre gradini bianchi su verde);
+  - telefono dello studio di esempio `030 1234567`;
+  - se il QR non è valido, il messaggio non parla di «errore» ma di cosa fare («Chiama lo studio»);
+  - il segreto viene cancellato dalla barra degli indirizzi appena l'accesso riesce.
+- **Verificato:** `tsc` senza errori; `vite build` genera `sw.js` con 13 file in cache (477 KB); suite completa 27/27.
+- **Verificato a mano dall'utente (2026-11-30)** nel suo browser: il percorso QR → sessione che resta aperta dopo il ricaricamento e il login dello studio funzionano. Commit `9d7b2ff`, fatto dall'utente.
