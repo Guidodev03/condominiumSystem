@@ -49,3 +49,14 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - il segreto viene cancellato dalla barra degli indirizzi appena l'accesso riesce.
 - **Verificato:** `tsc` senza errori; `vite build` genera `sw.js` con 13 file in cache (477 KB); suite completa 27/27.
 - **Verificato a mano dall'utente (2026-11-30)** nel suo browser: il percorso QR → sessione che resta aperta dopo il ricaricamento e il login dello studio funzionano. Commit `9d7b2ff`, fatto dall'utente.
+
+## 2026-11-30 — Task 4: i documenti della mia palazzina (R1)
+
+- **IA:** prima 4 test di `ultimaAssemblea` (rosso: il modulo non esisteva), poi l'implementazione (verde 4/4). Pagina `Documenti` con un pulsante «Apri» per documento; il nome della palazzina compare come titolo solo per chi ne ha più di una. I pulsanti della home ora usano `Link` di React Router (prima erano `<a>` e ricaricavano tutta l'app).
+- **Decisioni dell'IA, da rivedere:**
+  - il PDF si apre nella **stessa scheda** (`location.assign`) invece che in una nuova: su iPhone `window.open` dopo un'attesa di rete viene bloccato come popup;
+  - sopra i documenti compare la data dell'assemblea («Assemblea del 15 aprile 2026»);
+  - se una palazzina non ha documenti, compare «Non ci sono ancora documenti» invece di una pagina vuota.
+- **Problema:** con Docker (OrbStack) spento i 17 test di isolamento fallivano tutti. Avviato OrbStack e `supabase start`: suite completa 31/31.
+- **Verificato:** `tsc` senza errori; suite completa 31/31.
+- **Da verificare a mano dall'utente:** ROSSI01 vede solo Milano; VERDI01 vede Milano e Gramsci; il PDF si apre nel telefono (DevTools, 390×844).
