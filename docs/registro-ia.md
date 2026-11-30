@@ -38,3 +38,14 @@ Una entrada por tarea: qué hizo la IA, qué decidió el usuario (incluido lo qu
   - todos los datos de demostración en un solo archivo (`scripts/dati-demo.mjs`), compartido por el seed y los tests; no hay `seed.sql`;
   - emails del personal en el dominio `.test` (reservado, no existe), para no usar un dominio real;
   - los precios iniciales (90/160/240 €) los propuso la IA y **el usuario los confirmó**.
+
+## 2026-11-23 — Task 3: shell de la PWA y acceso
+
+- **IA:** tests de `parseCodiceQR` y `emailResidente` (rojo → verde, 10 tests); manifest PWA, service worker (`vite-plugin-pwa`), rutas por rol, pantallas Entra / Benvenuto / Login studio, CSS de accesibilidad (texto de 20 px, botones ≥ 56 px, foco amarillo visible).
+- **Decisiones de la IA, para revisar:**
+  - icono generado con un script (tres escalones blancos sobre verde);
+  - teléfono del estudio de ejemplo `030 1234567`;
+  - si el QR no es válido, el mensaje no habla de «error» sino de qué hacer («Chiama lo studio»);
+  - el secreto se borra de la barra de direcciones en cuanto la entrada funciona.
+- **Verificado:** `tsc` sin errores; `vite build` genera `sw.js` con 13 archivos en caché (477 KB); suite completa 27/27.
+- **Pendiente de verificar a mano** (la IA no tiene navegador en esta sesión): el recorrido QR → sesión persistente y el login del estudio, en el navegador del usuario.

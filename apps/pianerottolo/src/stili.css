@@ -1,0 +1,58 @@
+/* Regole di accessibilità (V1): testo grande, pulsanti grandi, contrasto alto,
+   sempre testo accanto alle icone. Lo schermo è a 20 cm dagli occhi. */
+:root {
+  --verde: #1f4e3d;
+  --verde-chiaro: #e6f0ec;
+  --testo: #1a1a1a;
+  --testo-secondario: #4a4a4a;
+  --sfondo: #ffffff;
+  --bordo: #8a8a8a;
+  --errore: #a4161a;
+  --errore-sfondo: #fdecec;
+  --ok: #1b5e20;
+  --attesa: #7a4f00;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0.5rem 0 1rem; }
+h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+p { margin: 0 0 1rem; }
+
+.pulsante {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  width: 100%; min-height: 3.5rem; padding: 0.75rem 1rem;
+  font: inherit; font-weight: 600; text-decoration: none; text-align: center;
+  color: #fff; background: var(--verde); border: 2px solid var(--verde); border-radius: 0.75rem;
+  cursor: pointer;
+}
+.pulsante.secondario { color: var(--verde); background: var(--sfondo); }
+.pulsante.grande { min-height: 5rem; font-size: 1.15rem; }
+.pulsante:disabled { opacity: 0.5; cursor: not-allowed; }
+.pulsante:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #f4b400; outline-offset: 2px;
+}
+.pila { display: grid; gap: 1rem; }
+
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input, select, textarea {
+  width: 100%; min-height: 3rem; padding: 0.5rem 0.75rem;
+  font: inherit; color: var(--testo); background: #fff;
+  border: 2px solid var(--bordo); border-radius: 0.5rem;
+}
+.campo { margin-bottom: 1rem; }
+
+.avviso { padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem; }
+.avviso.errore { color: var(--errore); background: var(--errore-sfondo); border: 2px solid var(--errore); }
+.avviso.info { background: var(--verde-chiaro); border: 2px solid var(--verde); }
+
+.intestazione {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem 1rem; color: #fff; background: var(--verde);
+}
+.intestazione a, .intestazione button { color: #fff; font: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 3rem; }

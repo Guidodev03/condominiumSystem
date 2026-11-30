@@ -7,6 +7,10 @@ export default defineConfig({
     passWithNoTests: true,
     projects: [
       { test: { name: 'integrazione', include: ['tests/**/*.test.ts'], environment: 'node' } },
+      {
+        extends: './apps/pianerottolo/vite.config.ts',
+        test: { name: 'pwa', root: './apps/pianerottolo', include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom' },
+      },
     ],
   },
 });

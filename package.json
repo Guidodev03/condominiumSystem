@@ -2,8 +2,12 @@
   "name": "pianerottolo",
   "private": true,
   "type": "module",
-  "workspaces": ["apps/*"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "setup": "npx supabase start && npx supabase db reset && node scripts/env.mjs && node scripts/seed.mjs",
     "reset": "npx supabase db reset && node scripts/seed.mjs",
@@ -12,9 +16,10 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "concurrently": "10.0.7",
+    "jsdom": "31.0.1",
     "supabase": "3.3.0",
-    "vitest": "5.1.1",
-    "@supabase/supabase-js": "2.119.2"
+    "vitest": "5.1.1"
   }
 }
