@@ -1,0 +1,225 @@
+/* Area studio, stile «dashboard» (riferimento: Brevo). Vale solo dentro .studio:
+   le regole dei residenti in stili.css (testo 20 px, pulsanti enormi) restano intatte.
+   Qui si usano px ed em, non rem: rem dipende dai 20 px della radice dei residenti. */
+.studio {
+  --s-sfondo: #ffffff;
+  --s-laterale: #fbfbf8;
+  --s-bordo: #e4e4df;
+  --s-testo: #1a1a1a;
+  --s-secondario: #55554f;
+  --s-attivo: var(--verde-chiaro);
+  --s-raggio: 16px;
+
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--s-testo);
+  background: var(--s-sfondo);
+
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'marchio contenuto'
+    'menu    contenuto'
+    'utente  contenuto';
+  height: 100dvh;
+}
+
+/* ---------- colonna sinistra ---------- */
+.studio-marchio,
+.studio-menu,
+.studio-utente {
+  background: var(--s-laterale);
+  border-right: 1px solid var(--s-bordo);
+}
+.studio-marchio {
+  grid-area: marchio;
+  margin: 0;
+  padding: 24px 24px 16px;
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--verde);
+  letter-spacing: -0.01em;
+}
+.studio-marchio span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--s-secondario);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.studio-menu { grid-area: menu; padding: 8px 12px; overflow-y: auto; }
+.studio-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.studio-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--s-testo);
+  text-decoration: none;
+  font-weight: 500;
+}
+.studio-menu a:hover { background: #f0f0ea; }
+.studio-menu a[aria-current='page'] {
+  background: var(--s-attivo);
+  color: var(--verde);
+  font-weight: 650;
+}
+
+.studio-utente {
+  grid-area: utente;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--s-bordo);
+}
+.studio-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--verde);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+.studio-nome { flex: 1; font-weight: 500; }
+.studio-utente button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--s-secondario);
+  background: none;
+  border: 1px solid var(--s-bordo);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---------- contenuto ---------- */
+.studio-contenuto {
+  grid-area: contenuto;
+  max-width: none;
+  margin: 0;
+  padding: 32px 40px;
+  overflow-y: auto;
+}
+.studio h1 { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 24px; }
+.studio h2 { font-size: 20px; font-weight: 600; }
+
+/* Scheda bianca con bordo leggero: il blocco base di ogni pagina dello studio. */
+.studio .scheda {
+  background: #fff;
+  border: 1px solid var(--s-bordo);
+  border-radius: var(--s-raggio);
+  padding: 24px;
+}
+
+/* I pulsanti dei residenti, ridimensionati per lo studio (sempre ≥ 48 px di altezza). */
+.studio .pulsante {
+  width: auto;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 999px;
+}
+.studio .pulsante.secondario { background: #eef0fb; color: #2b2f77; border-color: #eef0fb; }
+
+.studio a:focus-visible,
+.studio button:focus-visible {
+  outline: 3px solid #f4b400;
+  outline-offset: 2px;
+}
+
+/* Pulsante hamburger e velo: esistono solo sul telefono. */
+.studio-hamburger,
+.studio-velo { display: none; }
+
+/* ---------- telefono: menu hamburger che apre un pannello laterale (drawer) ---------- */
+@media (max-width: 767px) {
+  .studio {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'hamburger marchio utente'
+      'contenuto contenuto contenuto';
+    height: auto;
+    min-height: 100dvh;
+  }
+  .studio-marchio,
+  .studio-utente,
+  .studio-hamburger {
+    border-right: none;
+    border-bottom: 1px solid var(--s-bordo);
+    background: var(--s-laterale);
+  }
+  .studio-marchio { padding: 12px 8px; font-size: 18px; align-self: stretch; display: flex; align-items: center; }
+  .studio-marchio span { display: none; }
+  .studio-utente { border-top: none; padding: 8px 12px; }
+  .studio-nome { display: none; }
+
+  .studio-hamburger {
+    grid-area: hamburger;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 12px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--s-testo);
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+  }
+
+  /* Il pannello: chiuso sta fuori dallo schermo a sinistra. `visibility: hidden` lo toglie
+     anche dal Tab e dal lettore di schermo, non solo dalla vista. */
+  .studio-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(80vw, 300px);
+    padding: 72px 12px 24px;
+    border-right: 1px solid var(--s-bordo);
+    box-shadow: 4px 0 24px rgb(0 0 0 / 0.12);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
+  }
+  .studio-menu[data-aperto='true'] {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms ease;
+  }
+
+  /* Il pulsante resta sopra il pannello: si può richiudere da dove lo si è aperto. */
+  .studio-hamburger { position: relative; z-index: 31; }
+
+  .studio-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .studio-contenuto { padding: 20px 16px 32px; overflow: visible; }
+  .studio h1 { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-menu,
+  .studio-menu[data-aperto='true'] { transition: none; }
+}
