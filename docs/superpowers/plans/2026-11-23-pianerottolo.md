@@ -17,7 +17,8 @@ Toda la seguridad la aplica Postgres (RLS). La vitrina lee `pagina_pubblica` en 
 - vite 8.3.8, react 19.3.1, @vitejs/plugin-react 6.3.0, vite-plugin-pwa 2.0.0;
 - astro 7.4.13, @astrojs/node 11.1.14;
 - vitest 5.1.1, jsdom 31.0.1, @testing-library/react 16.3.3, fake-indexeddb 6.2.8;
-- idb 8.0.4, qrcode 1.5.4, concurrently 10.0.7.
+- idb 8.0.4, qrcode 1.5.4, concurrently 10.0.7;
+- área del estudio (Task 6b, comprobadas el 2026-11-30): lucide-react 1.84.0, @fontsource-variable/inter 5.3.0, @radix-ui/react-dialog 1.3.1, sonner 2.0.8.
 
 **Spec:** `docs/superpowers/specs/2026-11-23-pianerottolo-design.md`
 
@@ -205,6 +206,32 @@ Toda la seguridad la aplica Postgres (RLS). La vitrina lee `pagina_pubblica` en 
 - [ ] **Step 4:** PASS. A mano en DevTools: activar Offline, enviar 4 fotos de más de 6 MB, comprobar que aparece «in attesa», volver a Online y comprobar que llegan las 4 al bucket `foto`. Anotar en el registro las MB y los tiempos medidos (sirven para la sección 7.7 de la memoria).
 - [ ] **Step 5:** revisión y commit: `feat(pwa): segnalazione guasto con stato per foto`.
 
+### Task 6b: layout del estudio estilo dashboard
+
+Estilo de referencia: Brevo (sidebar fijo, tarjetas blancas, botones redondeados). Se copian la estructura y el tono visual, **no** el logo ni las ilustraciones. La parte de residentes no cambia: su CSS y sus reglas de accesibilidad siguen intactos.
+
+**Files:**
+- Create: `apps/pianerottolo/src/pages/studio/LayoutStudio.tsx`, `src/pages/studio/LayoutStudio.test.tsx`, `src/pages/studio/studio.css`
+- Modify: `apps/pianerottolo/package.json` (las 4 dependencias de la Tech Stack, sin `^`), `src/App.tsx` (las rutas `/studio/*` se envuelven en `LayoutStudio`, cargado con `React.lazy` para que `studio.css` vaya en un chunk aparte y los residentes no lo descarguen)
+
+**Interfaces:**
+- Produces:
+  - `LayoutStudio({ profilo }: { profilo: Profilo }): JSX.Element`, con un `<Outlet />` de `react-router`.
+  - Sidebar con las voces «Segnalazioni», «Documenti», «Residenti» y, solo si `profilo.ruolo === 'titolare'`, «Pagina pubblica». Cada voz lleva un icono de `lucide-react` **y** su texto. Abajo: nombre del usuario y «Esci».
+  - `<Toaster />` de `sonner` montado una sola vez en el layout; las Task 7 y 8 llaman a `toast(...)`.
+  - Tokens en `studio.css` bajo `.studio { … }`: fuente Inter, texto base 16 px, tarjetas con borde de 1 px y `border-radius` de 16 px, voz activa en píldora `--verde-chiaro`.
+- Consumes: `useProfilo` (Task 3).
+
+- [ ] **Step 1: tests que fallan** en `LayoutStudio.test.tsx`:
+  - `dipendente non vede «Pagina pubblica»; titolare sì`;
+  - `la voce della rotta corrente ha aria-current="page"`;
+  - `ogni voce del menu ha un testo visibile, non solo l'icona`.
+  - hamburger: `aria-expanded` y `aria-controls`; se abre y se cierra con el botón, al elegir una opción, con Esc (el foco vuelve al botón) y tocando el fondo.
+- [ ] **Step 2:** `npm test -- LayoutStudio`. Resultado esperado: FAIL.
+- [ ] **Step 3:** instalar las dependencias con versión exacta e implementar. En móvil (< 768 px), el sidebar se oculta detrás de un botón hamburguesa «Menu» (icono + texto) que abre un drawer lateral; se cierra con Esc, tocando el fondo o eligiendo una opción. La regla «sin menú hamburguesa» de las Global Constraints vale solo para los residentes.
+- [ ] **Step 4:** PASS. A mano: entrar como Sara y como Giancarlo y comparar los menús; navegar con el teclado (Tab y foco visible); abrir y cerrar el drawer a 390×844; comprobar en la pestaña Network que un residente en `/` **no** descarga `studio.css` ni Inter.
+- [ ] **Step 5:** revisión y commit: `feat(pwa): layout area studio stile dashboard`.
+
 ### Task 7: área del estudio (R3, R4, códigos de los residentes)
 
 **Files:**
@@ -216,6 +243,7 @@ Toda la seguridad la aplica Postgres (RLS). La vitrina lee `pagina_pubblica` en 
   - `percorsoDocumento(palazzina_id: string, doc_id: string): string` → `${palazzina_id}/${doc_id}.pdf`
   - `urlAccesso(origin: string, codice: string, segreto: string): string` → `${origin}/entra#c=${codice}.${segreto}`
 - Consumes: el RPC `rigenera_codice` (Task 2).
+- Consumes: `LayoutStudio` y `toast` (Task 6b); el modal del QR usa `@radix-ui/react-dialog`.
 - Dependencia: `qrcode`.
 
 - [ ] **Step 1: tests que fallan** para las tres funciones: transiciones válidas, `chiusa` → `null`, y formato exacto de la ruta y de la URL.
@@ -240,7 +268,7 @@ Toda la seguridad la aplica Postgres (RLS). La vitrina lee `pagina_pubblica` en 
   - `validaPagina(p: Partial<PaginaPubblica>): string[]`: devuelve los errores en italiano. Los precios deben ser enteros > 0 y el texto no puede estar vacío y tiene como máximo 1200 caracteres.
 
 - [ ] **Step 1: tests que fallan:** un precio de 0, negativo, decimal o vacío produce un error; un texto vacío produce un error; una página válida devuelve `[]`.
-- [ ] **Step 2:** FAIL. **Step 3:** implementar. Formulario de una sola columna con campos `inputmode="numeric"` y el botón «Salva». Al guardar muestra «Salvato alle 22:04 — è già online». El enlace en el menú del estudio solo aparece con `ruolo === 'titolare'`, aunque la seguridad real es la RLS de la Task 2.
+- [ ] **Step 2:** FAIL. **Step 3:** implementar. Formulario de una sola columna con campos `inputmode="numeric"` y el botón «Salva». Al guardar muestra «Salvato alle 22:04 — è già online». El enlace del menú ya lo oculta `LayoutStudio` (Task 6b) a quien no es titolare, aunque la seguridad real es la RLS de la Task 2. El mensaje de guardado se muestra con `toast` (Task 6b).
 - [ ] **Step 4:** PASS. A mano: Giancarlo cambia un precio, y en la Task 9 se comprobará que la vitrina lo muestra al recargar.
 - [ ] **Step 5:** revisión y commit: `feat(pwa): modifica pagina pubblica per il titolare`.
 

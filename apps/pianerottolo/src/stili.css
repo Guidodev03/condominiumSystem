@@ -63,3 +63,35 @@ input, select, textarea {
   border: 2px solid var(--bordo); border-radius: 0.75rem;
 }
 .documento > span { color: var(--testo-secondario); }
+
+/* Visore PDF: entra da destra. Telefono: schermo intero. Computer: ~60 %. */
+.velo {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; justify-content: flex-end;
+  background: rgb(0 0 0 / 0.45);
+}
+.pannello {
+  display: flex; flex-direction: column;
+  width: 100%; height: 100%;
+  background: var(--sfondo);
+  animation: entra-da-destra 0.25s ease-out;
+}
+@media (min-width: 48rem) {
+  .pannello { width: 60%; min-width: 30rem; box-shadow: -4px 0 16px rgb(0 0 0 / 0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pannello { animation: none; }
+}
+@keyframes entra-da-destra {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.pannello-testa {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.75rem 1rem; border-bottom: 2px solid var(--bordo);
+}
+.pannello-testa h2 { flex: 1; margin: 0; font-size: 1.1rem; }
+.pannello-testa .pulsante { width: auto; }
+.pannello-corpo { flex: 1; overflow-y: auto; padding: 1rem; background: #f2f2f2; }
+.pagine-pdf { display: grid; gap: 1rem; }
+.pagine-pdf canvas { display: block; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.2); }

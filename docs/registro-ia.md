@@ -54,9 +54,45 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 
 - **IA:** prima 4 test di `ultimaAssemblea` (rosso: il modulo non esisteva), poi l'implementazione (verde 4/4). Pagina `Documenti` con un pulsante «Apri» per documento; il nome della palazzina compare come titolo solo per chi ne ha più di una. I pulsanti della home ora usano `Link` di React Router (prima erano `<a>` e ricaricavano tutta l'app).
 - **Decisioni dell'IA, da rivedere:**
-  - il PDF si apre nella **stessa scheda** (`location.assign`) invece che in una nuova: su iPhone `window.open` dopo un'attesa di rete viene bloccato come popup;
+  - ~~il PDF si apre nella stessa scheda~~ → **scartato dall'utente**, vedi il visore PDF qui sotto;
   - sopra i documenti compare la data dell'assemblea («Assemblea del 15 aprile 2026»);
   - se una palazzina non ha documenti, compare «Non ci sono ancora documenti» invece di una pagina vuota.
 - **Problema:** con Docker (OrbStack) spento i 17 test di isolamento fallivano tutti. Avviato OrbStack e `supabase start`: suite completa 31/31.
 - **Verificato:** `tsc` senza errori; suite completa 31/31.
-- **Da verificare a mano dall'utente:** ROSSI01 vede solo Milano; VERDI01 vede Milano e Gramsci; il PDF si apre nel telefono (DevTools, 390×844).
+- **Da verificare a mano dall'utente:** ROSSI01 vede solo Milano; VERDI01 vede Milano e Gramsci.
+
+### Visore PDF in un pannello laterale (proposta dell'utente)
+
+- **Utente:** ha chiesto che il PDF si apra in un pannello a destra dentro l'app, su telefono e su computer, invece di uscire dall'app.
+- **IA:** ha spiegato che il visore del browser dentro un iframe non funziona sul telefono (Android non lo mostra, iPhone mostra solo la prima pagina) e ha proposto pdf.js, che disegna il PDF da solo. **L'utente ha scelto la build «legacy»**, pensando ai residenti anziani con telefoni vecchi.
+- **Verificato nella documentazione** (FAQ di pdf.js): la build legacy supporta Chrome 125+, Safari 18+, Edge (Chromium) e Firefox ESR; per la build moderna non sono indicate versioni minime. Percorsi del pacchetto `pdfjs-dist@6.5.438` verificati scaricandolo: `legacy/build/pdf.mjs` e `legacy/build/pdf.worker.min.mjs`. Nella v6 `getDocument` vuole un oggetto (`{ url }`), non più una stringa: l'ha segnalato `tsc`.
+- **TDD:** 5 test del pannello (dialogo con il titolo, focus su «Chiudi», «Chiudi», tasto Esc, piano B «Apri nel telefono» se pdf.js fallisce). In rosso prima del componente. **Errore trovato dai test:** il pulsante si chiamava «✕ Chiudi» per il lettore di schermo; ora l'icona ha `aria-hidden`.
+- **Decisioni dell'IA, da rivedere:**
+  - pannello al 60 % su computer, a tutto schermo su telefono, animazione disattivata con `prefers-reduced-motion`;
+  - pdf.js (~1,8 MB) **non** entra nella cache iniziale della PWA: si scarica alla prima apertura di un documento e poi resta in cache (`CacheFirst`). La cache iniziale scende da 15 voci (970 KB) a 13 (484 KB);
+  - il piano B chiede un nuovo link firmato, perché quello del pannello potrebbe essere già scaduto (60 s).
+- **Problema:** mentre l'IA installava pdf.js l'utente è passato a `main`; npm ha creato lì un `package.json` quasi vuoto e ha svuotato `node_modules`. File cancellati con il permesso dell'utente, dipendenze reinstallate su `sviluppo`. Nell'occasione l'utente ha riordinato `main` con un commit per task.
+- **Verificato:** `tsc` senza errori; suite completa 36/36; nel browser (Chrome, ROSSI01) il verbale si vede nel pannello a 1280 px e a tutto schermo a larghezza telefono, Esc lo chiude, nessun errore in console.
+
+### Task 6b: layout dell'area studio in stile dashboard
+
+- **Utente:** ha chiesto che l'area studio (il «CRM» dello studio) somigli a Brevo, e un consiglio sulle librerie.
+- **IA:** ha proposto poche librerie e CSS proprio invece di un kit completo: `lucide-react` 1.84.0 (icone), `@fontsource-variable/inter` 5.3.0 (font dentro il bundle, funziona offline), `@radix-ui/react-dialog` 1.3.1 (modale accessibile per il QR della task 7), `sonner` 2.0.8 (avvisi «Salvato…»). **Scartate dall'IA:** Tailwind (doppio sistema con i token di `stili.css`), `@tanstack/react-table`, `react-day-picker` (il calendario di Brevo non è nella specifica). Versioni verificate su npm il 2026-11-30 e installate con `--save-exact`. L'utente ha approvato e ha chiesto di aggiungere la task 6b al piano.
+- **Si copia da Brevo** la struttura (menu laterale, voce attiva a «pillola», schede bianche con bordo leggero, pulsanti arrotondati), **non** il logo né le illustrazioni.
+- **TDD:** 4 test in `LayoutStudio.test.tsx` (dipendente senza «Pagina pubblica», titolare con, `aria-current="page"` sulla voce attiva, testo visibile e icona `aria-hidden` su ogni voce). In rosso prima del componente (modulo inesistente).
+- **Decisioni dell'IA, da rivedere:**
+  - lo studio usa testo base 16 px (i residenti restano a 20 px); i 48 px minimi dei pulsanti valgono anche qui;
+  - `studio.css` usa px/em e non rem, perché rem dipende dai 20 px della radice pensati per i residenti;
+  - ~~sul telefono il menu diventa una barra di schede in basso~~ → **scartato dall'utente**: vuole un menu hamburger (vedi sotto);
+  - `LayoutStudio` è caricato con `React.lazy`: nel build è un chunk a parte (`LayoutStudio-*.js` 39 KB, `.css` 5 KB);
+  - `/studio/*` ora è una rotta annidata: le pagine delle task 7 e 8 entrano nell'`<Outlet />`. Per ora c'è una pagina provvisoria «Buongiorno, …».
+- **Problema trovato dall'IA:** il service worker metteva comunque in cache iniziale il chunk dello studio (da 13 voci/484 KB a 15/528 KB), quindi anche il telefono di un residente lo scaricava in background.
+- **Decisione dell'utente (opzione A):** il chunk dello studio esce dalla cache iniziale (`globIgnores`), come pdf.js. `LayoutStudio-*.js/.css` e i font Inter vanno in una cache `studio` (`CacheFirst`) al primo ingresso nell'area studio. Scartata l'opzione B (lasciarlo, sono solo 44 KB).
+- **Nota per la task 7:** se le pagine dello studio verranno caricate con `React.lazy`, avranno chunk propri da aggiungere a questa regola.
+- **Verificato:** `tsc` senza errori; suite completa 40/40; build riuscito; cache iniziale di nuovo 13 voci (484 KB) e in `sw.js` `LayoutStudio` compare solo nella regola di runtime, non nella lista di precache.
+- **Correzione dell'utente: menu hamburger sul telefono.** Sotto i 768 px il menu laterale si nasconde dietro un pulsante «Menu» (icona ☰ + testo) che apre un pannello laterale (drawer) con uno sfondo scuro (velo). L'IA ha ricordato che il vincolo «niente hamburger» del piano vale solo per i residenti; per lo studio va bene.
+  - **Scelta dell'IA:** schema «disclosure» (pulsante con `aria-expanded` + `aria-controls`) invece del modale di Radix: così c'è un solo `<nav>` nella pagina, lo stesso su computer e telefono. Pannello chiuso con `visibility: hidden`, così i link nascosti non ricevono il Tab. Animazione disattivata con `prefers-reduced-motion`.
+  - **TDD:** 5 test nuovi (stato iniziale chiuso, apri/chiudi, chiusura scegliendo una voce, Esc con il focus che torna sul pulsante, tocco sullo sfondo). In rosso prima della modifica (5 falliti, 4 passati).
+  - **Verificato:** `tsc` senza errori; suite completa 45/45; build riuscito, cache iniziale sempre 13 voci (484 KB).
+
+- **Verificato a mano dall'utente** (2026-11-30): menu hamburger a 390×844 con Sara, apertura e chiusura del drawer: tutto a posto.

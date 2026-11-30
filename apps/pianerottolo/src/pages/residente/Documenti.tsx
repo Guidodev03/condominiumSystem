@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import VisorePDF from '../../components/VisorePDF';
 import { apriDocumento, caricaDocumenti, ultimaAssemblea, type Documento, type Palazzina } from '../../lib/documenti';
 
 const dataItaliana = (iso: string) =>
@@ -11,6 +12,7 @@ export default function Documenti() {
   const [perPalazzina, setPerPalazzina] = useState<Map<string, Documento[]>>(new Map());
   const [aprendo, setAprendo] = useState<string | null>(null);
   const [erroreApertura, setErroreApertura] = useState(false);
+  const [aperto, setAperto] = useState<{ doc: Documento; url: string } | null>(null);
 
   async function carica() {
     setStato('attesa');
@@ -32,12 +34,21 @@ export default function Documenti() {
     setAprendo(doc.id);
     setErroreApertura(false);
     try {
-      // Stessa scheda: su iPhone window.open dopo un'attesa viene bloccato.
-      window.location.assign(await apriDocumento(doc.storage_path));
+      setAperto({ doc, url: await apriDocumento(doc.storage_path) });
     } catch {
       setErroreApertura(true);
     } finally {
       setAprendo(null);
+    }
+  }
+
+  // Piano B del visore: il link firmato dura 60 s, quindi se ne chiede uno nuovo.
+  // Stessa scheda: su iPhone window.open dopo un'attesa viene bloccato.
+  async function apriNelTelefono(doc: Documento) {
+    try {
+      window.location.assign(await apriDocumento(doc.storage_path));
+    } catch {
+      setErroreApertura(true);
     }
   }
 
@@ -89,6 +100,15 @@ export default function Documenti() {
             </section>
           );
         })}
+
+      {aperto && (
+        <VisorePDF
+          titolo={aperto.doc.titolo}
+          url={aperto.url}
+          onChiudi={() => setAperto(null)}
+          onApriNelTelefono={() => apriNelTelefono(aperto.doc)}
+        />
+      )}
     </main>
   );
 }
