@@ -35,6 +35,9 @@ export const MAX_FOTO = 6;
 export const MAX_DESCRIZIONE = 280;
 const STORE = 'segnalazioni';
 
+// Chi vuole sapere che è arrivato qualcosa in coda (il giro di sincronizzazione).
+const inAscolto = new Set<() => void>();
+
 async function apriCoda(): Promise<IDBPDatabase> {
   try {
     return await openDB('pianerottolo-coda', 1, {
@@ -75,6 +78,7 @@ export async function accoda(s: { palazzina_id: string; descrizione: string; fot
   } catch (e) {
     throw e instanceof CodaNonDisponibile ? e : new CodaNonDisponibile(e);
   }
+  inAscolto.forEach((avvisa) => avvisa()); // si prova a inviare subito
   return voce;
 }
 
@@ -170,7 +174,8 @@ export async function sincronizza(client: SupabaseClient): Promise<{ inviate: nu
 
 /**
  * Niente Background Sync (Safari non lo supporta): si riprova all'avvio,
- * quando torna la rete e ogni 15 secondi. Restituisce la funzione per fermarsi.
+ * quando torna la rete, appena si accoda qualcosa e ogni 15 secondi.
+ * Restituisce la funzione per fermarsi.
  */
 export function avviaSincronizzazione(client: SupabaseClient): () => void {
   let inCorso = false;
@@ -188,9 +193,11 @@ export function avviaSincronizzazione(client: SupabaseClient): () => void {
 
   prova();
   window.addEventListener('online', prova);
+  inAscolto.add(prova);
   const timer = setInterval(prova, 15_000);
   return () => {
     window.removeEventListener('online', prova);
+    inAscolto.delete(prova);
     clearInterval(timer);
   };
 }

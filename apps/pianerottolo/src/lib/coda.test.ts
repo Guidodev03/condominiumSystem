@@ -138,4 +138,19 @@ describe('avviaSincronizzazione', () => {
     vi.unstubAllGlobals();
     expect(chiamate.upload).toHaveLength(1);
   });
+
+  test('dopo «accoda» parte subito, senza aspettare i 15 secondi', async () => {
+    const { client, chiamate } = clienteFinto();
+    vi.stubGlobal('window', new EventTarget());
+    const ferma = avviaSincronizzazione(client);
+    try {
+      await new Promise((r) => setTimeout(r, 20)); // primo giro (coda vuota) finito
+      await accoda({ palazzina_id: PALAZZINA, descrizione: 'Perdita', foto: foto(1) });
+      await vi.waitFor(async () => expect(await elencoCoda()).toEqual([]), { timeout: 2000 });
+      expect(chiamate.upload).toHaveLength(1);
+    } finally {
+      ferma();
+      vi.unstubAllGlobals();
+    }
+  });
 });

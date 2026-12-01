@@ -1,8 +1,12 @@
+import { useEffect } from 'react';
 import { Route, Routes, Link } from 'react-router';
 import type { Profilo } from '../../lib/accesso';
+import { avviaSincronizzazione } from '../../lib/coda';
+import { supabase } from '../../lib/supabase';
 import Documenti from './Documenti';
+import Segnala from './Segnala';
+import MieSegnalazioni from './MieSegnalazioni';
 
-// I due pulsanti grandi; «Segnala un guasto» arriva con la task 6.
 function Inizio({ profilo }: { profilo: Profilo }) {
   return (
     <main>
@@ -10,15 +14,21 @@ function Inizio({ profilo }: { profilo: Profilo }) {
       <div className="pila">
         <Link className="pulsante grande" to="/documenti">📄 I documenti della mia palazzina</Link>
         <Link className="pulsante grande" to="/segnala">📷 Segnala un guasto</Link>
+        <Link className="pulsante secondario" to="/segnalazioni">📋 Le mie segnalazioni</Link>
       </div>
     </main>
   );
 }
 
 export default function HomeResidente({ profilo }: { profilo: Profilo }) {
+  // Una sola volta dopo il login: le foto in coda partono da sole, in qualunque pagina.
+  useEffect(() => avviaSincronizzazione(supabase), []);
+
   return (
     <Routes>
       <Route path="documenti" element={<Documenti />} />
+      <Route path="segnala" element={<Segnala />} />
+      <Route path="segnalazioni" element={<MieSegnalazioni />} />
       <Route path="*" element={<Inizio profilo={profilo} />} />
     </Routes>
   );

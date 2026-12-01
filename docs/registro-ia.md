@@ -112,3 +112,16 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - un solo giro di sincronizzazione alla volta, per non caricare due volte la stessa foto;
   - una foto non decodificabile (HEIC) va in coda così com'è, con il suo tipo reale, anche se il percorso finisce in `.jpg`.
 - **Da verificare nella Task 6** (serve la schermata): 4 foto vere da più di 6 MB in modalità Offline e misura di MB e tempi.
+
+## 2026-12-01 — Task 6: «Segnala un guasto» e «Le mie segnalazioni»
+
+- **IA:** prima i test, in rosso perché i moduli non esistevano: 6 della schermata `Segnala` (Testing Library, con la coda finta), 3 di `etichettaStato` e 1 nuovo della coda. Poi `Segnala.tsx`, `MieSegnalazioni.tsx` e `segnalazioni.ts`. Suite completa 71/71, `tsc` senza errori.
+- **Modifica alla coda della Task 5 (con test prima):** dopo «Invia» la sincronizzazione parte **subito**, senza aspettare il giro dei 15 s. `accoda` avvisa il giro di sincronizzazione già attivo, così non ci sono mai due giri insieme.
+- **Decisioni dell'IA, da rivedere:**
+  - con due palazzine non ne viene scelta nessuna in anticipo: il residente deve toccarne una (per non mandare il guasto alla palazzina sbagliata);
+  - nella home un terzo pulsante, più piccolo, «📋 Le mie segnalazioni»;
+  - `avviaSincronizzazione` parte nella home del residente (che esiste solo dopo il login), non in `App.tsx` come diceva il piano: lo staff non ha una coda;
+  - se si scelgono più di 6 foto, si tengono le prime 6 e compare un avviso;
+  - «Le mie segnalazioni» senza rete mostra comunque quelle ancora sul telefono, foto per foto.
+- **Verificato nel browser (Chrome, ROSSI01, online):** 4 foto 4000×3000 da **11,5 MB** l'una (46 MB in tutto, generate con rumore, il caso peggiore per il JPEG) → nello storage 4 file da **~430 KB** (1,7 MB in tutto, −96 %). Segnalazione salvata sul telefono in **0,3 s**, «Foto 4 di 4 inviate» dopo **1,8 s** (rete locale). La segnalazione compare in «Le mie segnalazioni» come «Aperta».
+- **Da verificare a mano dall'utente** (l'IA non può attivare la modalità Offline di DevTools): Offline → invio di 4 foto vere → «⏳ In attesa di rete» → Online → le 4 foto arrivano nel bucket `foto`.
