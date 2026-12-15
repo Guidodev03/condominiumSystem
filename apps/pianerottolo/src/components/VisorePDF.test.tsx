@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 // pdf.js disegna su <canvas>, che jsdom non ha: qui si prova il pannello, non il disegno.
 const disegnaPDF = vi.fn();
@@ -60,5 +61,19 @@ describe('VisorePDF: il pannello che mostra il documento dentro l’app', () => 
     const { onApriNelTelefono } = apri();
     fireEvent.click(await screen.findByRole('button', { name: 'Apri nel telefono' }));
     expect(onApriNelTelefono).toHaveBeenCalledOnce();
+  });
+
+  test('se il disegno riparte (StrictMode, link nuovo) le pagine non escono doppie', async () => {
+    disegnaPDF.mockImplementation(async (_url: string, dove: HTMLElement) => {
+      await Promise.resolve();
+      dove.append(document.createElement('canvas'));
+    });
+    const { container } = render(
+      <StrictMode>
+        <VisorePDF titolo="Verbale" url="https://esempio/a.pdf" onChiudi={() => {}} onApriNelTelefono={() => {}} />
+      </StrictMode>,
+    );
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(container.querySelectorAll('canvas')).toHaveLength(1);
   });
 });

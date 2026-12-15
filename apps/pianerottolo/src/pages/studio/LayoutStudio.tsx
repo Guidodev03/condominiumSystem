@@ -9,6 +9,7 @@ import './studio.css';
 
 // Le pagine dello studio escono da qui per stare nello stesso chunk (vedi App.tsx).
 export { default as Segnalazioni } from './Segnalazioni';
+export { default as DocumentiStudio } from './DocumentiStudio';
 
 type Voce = { a: string; testo: string; Icona: LucideIcon; soloTitolare?: boolean };
 

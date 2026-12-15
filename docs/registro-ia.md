@@ -144,3 +144,21 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - il nuovo codice dello studio finiva nella cache iniziale della PWA, quindi anche sul telefono dei residenti: ora sta nello stesso file del layout, che era già escluso (da 585 a 500 KB);
   - su tablet il pulsante era staccato dal testo; le foto chiare si confondevano con lo sfondo.
 - **Verificato nel browser** (Chrome, Sara) a 1470, 820 e 390 px: presa in carico, foto, conferma e chiusura; le date le ha scritte il database. Usata solo la segnalazione di prova della Task 6, ora chiusa.
+
+## 2026-12-14 — Task 7 (2/3): schermata «Documenti» dello studio (R3)
+
+- **IA:** prima i test, in rosso perché i moduli non esistevano (10 di `pubblicaDocumento.ts`, 9 della schermata); poi `DocumentiStudio.tsx` e `documenti.css`. Suite completa 107/107, build senza errori.
+- **Scelte di frontend, da rivedere:**
+  - accanto al modulo c'è **«Cosa vedono i residenti»**: la loro pagina in piccolo, con il documento in preparazione già al suo posto. Usa la stessa funzione della pagina del residente (`ultimaAssemblea`), quindi non può dire una cosa diversa;
+  - i residenti vedono solo l'ultima assemblea, perciò la data conta molto: sopra «Pubblica» compare un avviso se il documento non si vedrà (assemblea vecchia) o se farà sparire quelli di adesso (assemblea nuova). Una data futura è un errore;
+  - il pulsante è sempre attivo: se manca qualcosa, spiega cosa sotto ogni campo e porta il focus sul primo. Un pulsante spento non dice perché;
+  - il PDF si sceglie o si trascina; si controlla il contenuto del file, non il nome;
+  - dopo la pubblicazione restano palazzina e data, perché di solito si caricano insieme verbale e preventivi;
+  - se la rete cade non si perde quello che si è scritto.
+- **Ordine di salvataggio:** prima il file, poi la riga, così i residenti non vedono mai un documento che non si apre. Riprovando si usa lo stesso id: niente doppioni.
+- **Errori dell'IA trovati nel browser e corretti con un test (rosso → verde):**
+  - dopo la pubblicazione il focus si perdeva e nell'anteprima restava un «Nuovo documento» che non esisteva;
+  - sul telefono l'avviso sulla data finiva sotto il pulsante, quindi si leggeva troppo tardi;
+  - il visore PDF della Task 4 in sviluppo disegnava le pagine due volte (StrictMode esegue gli effetti due volte).
+- **Verificato nel browser** (Chrome, Sara) a 1470, 820 e 390 px: pubblicato un PDF di prova per Viale Venezia e aperto nel visore. **Isolamento**, entrando con le due utenze: BIANCHI01 (Venezia) lo trova, ROSSI01 (Milano) no.
+- Nel database locale resta «Prova Task 7: preventivo caldaia»: sparisce con `npm run reset`.

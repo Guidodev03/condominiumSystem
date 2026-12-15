@@ -30,13 +30,20 @@ export default function VisorePDF({ titolo, url, onChiudi, onApriNelTelefono }: 
   }, []);
 
   useEffect(() => {
-    const contenitore = pagine.current!;
-    contenitore.replaceChildren();
+    // Un foglio nuovo a ogni giro: se un disegno precedente è ancora in corso finisce
+    // su quello vecchio, già staccato, e le pagine non escono doppie.
+    const foglio = document.createElement('div');
+    foglio.className = 'pagine-pdf';
+    pagine.current!.replaceChildren(foglio);
+    let attuale = true;
     setStato('attesa');
-    disegnaPDF(url, contenitore).then(
-      () => setStato('pronto'),
-      () => setStato('errore'),
+    disegnaPDF(url, foglio).then(
+      () => attuale && setStato('pronto'),
+      () => attuale && setStato('errore'),
     );
+    return () => {
+      attuale = false;
+    };
   }, [url]);
 
   return (
@@ -63,7 +70,7 @@ export default function VisorePDF({ titolo, url, onChiudi, onApriNelTelefono }: 
               <button className="pulsante" onClick={onApriNelTelefono}>Apri nel telefono</button>
             </div>
           )}
-          <div ref={pagine} className="pagine-pdf" />
+          <div ref={pagine} />
         </div>
       </div>
     </div>
