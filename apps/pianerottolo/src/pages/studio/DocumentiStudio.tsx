@@ -186,7 +186,7 @@ export default function DocumentiStudio() {
               )}
             </Campo>
 
-            <div className="dc-campo">
+            <div className="campo-studio dc-campo">
               <span className="dc-etichetta" id="dc-file-nome">File PDF</span>
               <input
                 id="dc-file"
@@ -279,7 +279,7 @@ type Aria = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string };
 
 function Campo({ id, nome, errore, children }: { id: string; nome: string; errore?: string; children: (aria: Aria) => ReactNode }) {
   return (
-    <div className="dc-campo">
+    <div className="campo-studio dc-campo">
       <label className="dc-etichetta" htmlFor={id}>{nome}</label>
       {children({ id, 'aria-invalid': errore ? true : undefined, 'aria-describedby': errore ? `${id}-errore` : undefined })}
       {errore && <p className="dc-errore" id={`${id}-errore`}>{errore}</p>}

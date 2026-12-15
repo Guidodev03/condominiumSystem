@@ -140,6 +140,35 @@
   outline-offset: 2px;
 }
 
+/* Campi dei moduli. */
+.campo-studio label:not(.dc-zona) { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.campo-studio select, .campo-studio input:where(:not(.nascosto)) {
+  min-height: 48px; padding: 0 14px; font-size: 16px;
+  border: 1px solid var(--bordo); border-radius: 12px; background: #fff;
+}
+.campo-studio select:focus-visible, .campo-studio input:focus-visible { outline: 3px solid #f4b400; outline-offset: 2px; }
+/* La freccia del browser sta attaccata al bordo: ne disegniamo una con il giusto respiro. */
+.campo-studio select {
+  appearance: none; padding-right: 44px; text-overflow: ellipsis;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%231a1a1a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+
+/* Dialoghi. */
+.dialogo-velo { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.4); }
+.dialogo-velo.scuro { background: rgb(12 24 19 / 0.94); }
+.dialogo {
+  position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px)); padding: 28px;
+  background: #fff; border-radius: 20px;
+}
+.studio .dialogo h2 { margin: 0 0 8px; }
+.dialogo p { overflow-wrap: anywhere; }
+.dialogo-azioni { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.studio .dialogo h2:focus { outline: none; }
+@media (max-width: 767px) {
+  .dialogo-azioni .pulsante { flex: 1 1 100%; }
+}
+
 /* Pulsante hamburger e velo: esistono solo sul telefono. */
 .studio-hamburger,
 .studio-velo { display: none; }

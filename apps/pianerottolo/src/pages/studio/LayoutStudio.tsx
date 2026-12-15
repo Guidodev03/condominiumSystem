@@ -1,3 +1,4 @@
+import './studio.css'; // prima delle pagine: a parità di peso vince lo stile della pagina
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { FileText, Globe, LogOut, Menu, TriangleAlert, Users, X, type LucideIcon } from 'lucide-react';
@@ -5,11 +6,11 @@ import { Toaster } from 'sonner';
 import '@fontsource-variable/inter';
 import type { Profilo } from '../../lib/accesso';
 import { supabase } from '../../lib/supabase';
-import './studio.css';
 
 // Le pagine dello studio escono da qui per stare nello stesso chunk (vedi App.tsx).
 export { default as Segnalazioni } from './Segnalazioni';
 export { default as DocumentiStudio } from './DocumentiStudio';
+export { default as Residenti } from './Residenti';
 
 type Voce = { a: string; testo: string; Icona: LucideIcon; soloTitolare?: boolean };
 

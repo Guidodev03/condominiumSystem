@@ -147,13 +147,13 @@ export default function Segnalazioni() {
       <Dialog.Root open={daChiudere !== null} onOpenChange={(aperto) => !aperto && setDaChiudere(null)}>
         {daChiudere && (
           <>
-            <Dialog.Overlay className="sg-velo" />
-            <Dialog.Content className="sg-conferma" onCloseAutoFocus={tornaAllOrigine}>
+            <Dialog.Overlay className="dialogo-velo" />
+            <Dialog.Content className="dialogo" onCloseAutoFocus={tornaAllOrigine}>
               <Dialog.Title>Il guasto è risolto?</Dialog.Title>
               <Dialog.Description>
                 «{daChiudere.descrizione}» esce da questa lista e {daChiudere.autore} la vede come chiusa. Non si può riaprire.
               </Dialog.Description>
-              <div className="sg-conferma-azioni">
+              <div className="dialogo-azioni">
                 <Dialog.Close className="pulsante secondario">Annulla</Dialog.Close>
                 <button
                   type="button"
@@ -246,7 +246,7 @@ function VisoreFoto({ foto, descrizione, indice, onIndice, onCloseAutoFocus }: P
   const f = foto[indice];
   return (
     <>
-      <Dialog.Overlay className="sg-velo scuro" />
+      <Dialog.Overlay className="dialogo-velo scuro" />
       <Dialog.Content
         className="sg-visore"
         onCloseAutoFocus={onCloseAutoFocus}

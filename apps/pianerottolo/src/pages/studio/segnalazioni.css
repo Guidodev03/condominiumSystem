@@ -72,17 +72,6 @@
 .sg-finta span:last-child { height: 24px; width: 60%; }
 
 /* ---------- dialoghi ---------- */
-.sg-velo { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.4); }
-.sg-velo.scuro { background: rgb(12 24 19 / 0.94); }
-.sg-conferma {
-  position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: min(460px, calc(100vw - 32px)); padding: 28px;
-  background: #fff; border-radius: 20px;
-}
-.studio .sg-conferma h2 { margin: 0 0 8px; }
-.sg-conferma p { overflow-wrap: anywhere; }
-.sg-conferma-azioni { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-
 .sg-visore { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; color: #fff; }
 .sg-visore header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 24px; }
 .studio .sg-visore h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
@@ -112,7 +101,6 @@
   .sg-foto, .sg .sg-senza-foto, .sg-finta span:first-child { height: 210px; }
   .sg .sg-senza-foto { height: 88px; }
   .sg-riga > .pulsante { grid-column: 1; justify-self: stretch; }
-  .sg-conferma-azioni .pulsante { flex: 1 1 100%; }
   .sg-visore header, .sg-visore footer { padding-inline: 16px; }
   .sg-scena { padding: 0; }
 }

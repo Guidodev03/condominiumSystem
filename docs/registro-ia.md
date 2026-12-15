@@ -162,3 +162,19 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - il visore PDF della Task 4 in sviluppo disegnava le pagine due volte (StrictMode esegue gli effetti due volte).
 - **Verificato nel browser** (Chrome, Sara) a 1470, 820 e 390 px: pubblicato un PDF di prova per Viale Venezia e aperto nel visore. **Isolamento**, entrando con le due utenze: BIANCHI01 (Venezia) lo trova, ROSSI01 (Milano) no.
 - Nel database locale resta «Prova Task 7: preventivo caldaia»: sparisce con `npm run reset`.
+
+## 2026-12-14 — Task 7 (3/3): schermata «Residenti» e lettera con QR
+
+- **IA:** prima i test, in rosso perché i moduli non esistevano (5 di `residenti.ts`, 9 della schermata); poi `Residenti.tsx` e `residenti.css`. Suite completa 120/120, build senza errori. Nuova libreria: `qrcode` 1.5.4.
+- **Scelte di frontend, da rivedere:**
+  - elenco fitto con ricerca per nome o codice e filtro per palazzina. La ricerca la fa il database e mostra al massimo 50 residenti;
+  - prima di creare un codice nuovo si spiega la conseguenza: la lettera vecchia smette di funzionare e il telefono del residente esce dall'app;
+  - la **lettera** si vede in anteprima accanto ai pulsanti, con le stesse proporzioni della stampa: un foglio A4, tre passi numerati, testo grande, «voi»;
+  - il codice segreto si vede una volta sola; chi prova a chiudere senza stampare riceve un avviso;
+  - il link non è stampato sulla lettera (troppo lungo da copiare a mano), ma si può copiare con «Copia il link»;
+  - il telefono dello studio sulla lettera (030 1234567) è inventato.
+- **Accessibilità:** a lettera pronta il focus va sul titolo; alla chiusura torna al pulsante del residente.
+- **CSS in comune:** campi e dialoghi delle tre schermate dello studio ora usano le stesse classi in `studio.css`.
+- **Errore dell'IA trovato rileggendo il CSS:** nella schermata «Documenti» i campi sbagliati non avevano il bordo rosso, perché un'altra regola era più specifica. Corretto con `:where()` e controllato nel browser.
+- **Verificato in Chrome** (senza finestra, con uno script) a 1470 e 390 px: il QR, letto dal browser, contiene il link giusto; il codice vecchio non entra più, quello nuovo sì; il PDF di stampa è di una sola pagina con la sola lettera. Alla fine è stato ripristinato il codice demo di FERRARI01.
+- **Da verificare a mano dall'utente:** la stampa su carta. In locale il QR porta a `localhost`, quindi un telefono vero non può aprirlo.

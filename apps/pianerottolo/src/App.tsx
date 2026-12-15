@@ -12,6 +12,7 @@ const LayoutStudio = lazy(() => import('./pages/studio/LayoutStudio'));
 // Stesso chunk del layout: così resta fuori anche dalla cache iniziale della PWA (vite.config.ts).
 const Segnalazioni = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Segnalazioni })));
 const DocumentiStudio = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.DocumentiStudio })));
+const Residenti = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Residenti })));
 
 export default function App() {
   const { profilo, caricamento } = useProfilo();
@@ -50,6 +51,14 @@ export default function App() {
           element={
             <Suspense fallback={<p role="status">Un momento…</p>}>
               <DocumentiStudio />
+            </Suspense>
+          }
+        />
+        <Route
+          path="residenti"
+          element={
+            <Suspense fallback={<p role="status">Un momento…</p>}>
+              <Residenti />
             </Suspense>
           }
         />
