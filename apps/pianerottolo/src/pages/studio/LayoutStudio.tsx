@@ -7,6 +7,9 @@ import type { Profilo } from '../../lib/accesso';
 import { supabase } from '../../lib/supabase';
 import './studio.css';
 
+// Le pagine dello studio escono da qui per stare nello stesso chunk (vedi App.tsx).
+export { default as Segnalazioni } from './Segnalazioni';
+
 type Voce = { a: string; testo: string; Icona: LucideIcon; soloTitolare?: boolean };
 
 const VOCI: Voce[] = [

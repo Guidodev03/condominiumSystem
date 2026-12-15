@@ -125,3 +125,22 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - «Le mie segnalazioni» senza rete mostra comunque quelle ancora sul telefono, foto per foto.
 - **Verificato nel browser (Chrome, ROSSI01, online):** 4 foto 4000×3000 da **11,5 MB** l'una (46 MB in tutto, generate con rumore, il caso peggiore per il JPEG) → nello storage 4 file da **~430 KB** (1,7 MB in tutto, −96 %). Segnalazione salvata sul telefono in **0,3 s**, «Foto 4 di 4 inviate» dopo **1,8 s** (rete locale). La segnalazione compare in «Le mie segnalazioni» come «Aperta».
 - **Da verificare a mano dall'utente** (l'IA non può attivare la modalità Offline di DevTools): Offline → invio di 4 foto vere → «⏳ In attesa di rete» → Online → le 4 foto arrivano nel bucket `foto`.
+
+## 2026-12-14 — Task 7 (1/3): schermata «Segnalazioni» dello studio (R4)
+
+- **Utente:** ha chiesto di cominciare da questa schermata e di dare **più peso al frontend** in tutto il progetto.
+- **IA:** prima i test, in rosso perché i moduli non esistevano (6 di `studio.ts`, 9 della schermata); poi `studio.ts`, `Segnalazioni.tsx` e `segnalazioni.css`. Suite completa 87/87, `tsc` senza errori.
+- **Scelte di frontend, da rivedere:**
+  - la **foto è l'elemento principale** di ogni riga (mosaico fino a 4 foto, clic per vederle in grande e scorrerle con le frecce): dice chi chiamare prima ancora di leggere il testo;
+  - due gruppi, «Da prendere in carico» e «In corso», con in cima chi aspetta da più tempo;
+  - righe separate da un filo invece di schede tutte uguali; su telefono la foto va sopra e il pulsante occupa tutta la larghezza;
+  - stati previsti: caricamento (righe finte con le misure vere), lista vuota, errore con «Riprova», foto non ancora arrivate, foto che il browser non sa mostrare (HEIC);
+  - chiudere chiede conferma, perché dalla app non si può riaprire;
+  - `/studio` porta direttamente alle segnalazioni.
+- **Accessibilità:** quando una riga cambia gruppo il focus la segue; chiudendo un dialogo il focus torna al pulsante che l'ha aperto.
+- **Due colleghi insieme:** lo stato cambia solo se è ancora quello visto sullo schermo; altrimenti compare un avviso e la lista si ricarica. La lista si aggiorna ogni minuto e quando si torna sulla finestra.
+- **Errori dell'IA trovati provando nel browser, non dai primi test:**
+  - chiudendo la foto il focus si perdeva: aggiunto un test (rosso → verde);
+  - il nuovo codice dello studio finiva nella cache iniziale della PWA, quindi anche sul telefono dei residenti: ora sta nello stesso file del layout, che era già escluso (da 585 a 500 KB);
+  - su tablet il pulsante era staccato dal testo; le foto chiare si confondevano con lo sfondo.
+- **Verificato nel browser** (Chrome, Sara) a 1470, 820 e 390 px: presa in carico, foto, conferma e chiusura; le date le ha scritte il database. Usata solo la segnalazione di prova della Task 6, ora chiusa.

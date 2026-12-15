@@ -9,6 +9,8 @@ import HomeStudio from './pages/studio/Home';
 
 // Chunk separato: il CSS e il font dello studio non arrivano mai sul telefono di un residente.
 const LayoutStudio = lazy(() => import('./pages/studio/LayoutStudio'));
+// Stesso chunk del layout: così resta fuori anche dalla cache iniziale della PWA (vite.config.ts).
+const Segnalazioni = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Segnalazioni })));
 
 export default function App() {
   const { profilo, caricamento } = useProfilo();
@@ -32,6 +34,16 @@ export default function App() {
           )
         }
       >
+        {/* Lo studio entra subito sui guasti da seguire. */}
+        <Route index element={<Navigate to="segnalazioni" replace />} />
+        <Route
+          path="segnalazioni"
+          element={
+            <Suspense fallback={<p role="status">Un momento…</p>}>
+              <Segnalazioni />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<HomeStudio profilo={profilo!} />} />
       </Route>
       <Route
