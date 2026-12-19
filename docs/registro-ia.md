@@ -124,7 +124,7 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - se si scelgono più di 6 foto, si tengono le prime 6 e compare un avviso;
   - «Le mie segnalazioni» senza rete mostra comunque quelle ancora sul telefono, foto per foto.
 - **Verificato nel browser (Chrome, ROSSI01, online):** 4 foto 4000×3000 da **11,5 MB** l'una (46 MB in tutto, generate con rumore, il caso peggiore per il JPEG) → nello storage 4 file da **~430 KB** (1,7 MB in tutto, −96 %). Segnalazione salvata sul telefono in **0,3 s**, «Foto 4 di 4 inviate» dopo **1,8 s** (rete locale). La segnalazione compare in «Le mie segnalazioni» come «Aperta».
-- **Da verificare a mano dall'utente** (l'IA non può attivare la modalità Offline di DevTools): Offline → invio di 4 foto vere → «⏳ In attesa di rete» → Online → le 4 foto arrivano nel bucket `foto`.
+- **Verificato a mano dall'utente** (2026-12-15; l'IA non può attivare la modalità Offline di DevTools): Offline → invio di 4 foto vere → «⏳ In attesa di rete» → Online → le 4 foto arrivano nel bucket `foto`. Funziona.
 
 ## 2026-12-14 — Task 7 (1/3): schermata «Segnalazioni» dello studio (R4)
 
@@ -178,3 +178,50 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Errore dell'IA trovato rileggendo il CSS:** nella schermata «Documenti» i campi sbagliati non avevano il bordo rosso, perché un'altra regola era più specifica. Corretto con `:where()` e controllato nel browser.
 - **Verificato in Chrome** (senza finestra, con uno script) a 1470 e 390 px: il QR, letto dal browser, contiene il link giusto; il codice vecchio non entra più, quello nuovo sì; il PDF di stampa è di una sola pagina con la sola lettera. Alla fine è stato ripristinato il codice demo di FERRARI01.
 - **Da verificare a mano dall'utente:** la stampa su carta. In locale il QR porta a `localhost`, quindi un telefono vero non può aprirlo.
+
+## 2026-12-15 — Task 8: «Pagina pubblica», il titolare cambia testo e prezzi
+
+- **IA:** prima i test, in rosso perché i moduli non esistevano (15 di `pagina.ts`, 9 della schermata); poi `PaginaPubblica.tsx` e `pagina.css`. Suite completa 144/144, build senza errori.
+- **Scelte di frontend, da rivedere:**
+  - accanto al modulo c'è **«Come la vede un collega»**: la pagina pubblica in piccolo, con i tre pulsanti delle fasce e un solo prezzo grande. Quando si scrive in un prezzo, l'anteprima passa da sola a quella fascia. La vetrina della Task 9 dovrà essere uguale;
+  - i prezzi sono **«al mese»**: la specifica non lo diceva, l'ha deciso l'IA;
+  - campi prezzo con tastiera numerica sul telefono e il simbolo € dentro il campo; si accettano solo euro interi (anche «160 €» incollato va bene);
+  - una riga vuota nel testo comincia un nuovo paragrafo; un contatore dice quanti caratteri restano (massimo 1200) e il testo troppo lungo non viene tagliato in silenzio;
+  - avviso che **non blocca** se una fascia più grande costa meno di quella prima (per esempio 16 scritto al posto di 160);
+  - sotto il titolo «Ultimo salvataggio: oggi alle 11:30»; vicino a «Salva» «Modifiche non ancora salvate»; chiudendo la scheda con modifiche il browser chiede conferma;
+  - dopo il salvataggio: «Salvato alle 22:04 — è già online», con l'ora scritta dal database (fuso di Roma).
+- **Due salvataggi insieme** (per esempio telefono e computer del titolare): vince l'ultimo. È una sola persona, non serve di più.
+- **Sicurezza:** il menu nasconde la voce a chi non è titolare e l'indirizzo scritto a mano lo riporta alle segnalazioni, ma il blocco vero resta la RLS della Task 2.
+- **Pulizia:** tolta la pagina provvisoria `studio/Home.tsx`; un indirizzo sconosciuto dentro `/studio` porta alle segnalazioni.
+- **Verificato in Chrome** (senza finestra, con uno script) a 1470 e 390 px, entrando come Giancarlo: avviso sulle fasce, errori sotto i campi con focus sul primo, salvataggio di 175 € per «Da 51 a 150»; **un visitatore anonimo legge subito il prezzo nuovo** (1,3 s dal clic, rete locale). Entrando come Sara la voce non c'è e l'indirizzo riporta alle segnalazioni; un `update` fatto con la sua sessione non cambia nessuna riga (RLS). Alla fine testo e prezzi originali sono stati rimessi.
+- **Verificato nella Task 9:** la vetrina mostra il prezzo nuovo appena si ricarica.
+
+## 2026-12-19 — Task 9: la vetrina (R5, R6)
+
+- **IA:** prima i test, in rosso; poi le funzioni (`prezzi.ts`, `prova.ts`, `telegram.ts`), la pagina, `/api/prova` e `/grazie`. 6 test di integrazione compilano la vetrina, la avviano e le mandano richieste vere, con il Supabase locale.
+- **Scelte di frontend, da rivedere:**
+  - la pagina è un pianerottolo: parete verde e una **pulsantiera da citofono**. Si preme il proprio campanello e risponde un solo prezzo. Il resto della pagina resta semplice;
+  - all'inizio nessuna fascia è premuta (diverso dall'anteprima dello studio, che parte da «Fino a 50»): chi ha 200 condomini non deve vedere per primo un prezzo che non è il suo;
+  - scrivendo il numero di condomini nel modulo si preme da sola la fascia giusta;
+  - senza JavaScript compaiono i tre prezzi in lista e il modulo funziona lo stesso;
+  - dopo un errore il modulo torna con quello che era scritto, un messaggio sotto ogni campo e il focus sul primo;
+  - carattere Archivo, servito dalla vetrina stessa e non da Google. Nuova libreria: `@fontsource-variable/archivo` 5.3.1.
+- **Aggiunta non prevista dal piano:** la schermata dello studio **«Richieste di prova»**. La progettazione (§7.7) la chiedeva, ma nel piano mancava: senza Telegram le richieste si salvavano e nessuno le vedeva. Il test che elenca le voci del menu è stato aggiornato per la voce nuova.
+- **Ordine:** prima si salva la richiesta, poi si avvisa su Telegram (al massimo 5 secondi di attesa). Se Telegram non risponde, il collega vede comunque la conferma e la richiesta resta nello studio.
+- **Sicurezza:** la chiave `service_role` è dichiarata con `astro:env` come segreta e solo server; un test controlla che non sia nella pagina. Un modulo inviato da un altro sito riceve 403.
+- **Errori dell'IA trovati provando:**
+  - i test davano 404 su ogni pagina: Astro non funziona con la variabile `VITEST`. Ora il server dei test è un processo a parte;
+  - a 390 px il prezzo finiva sotto il bordo dello schermo, e il passaggio del mouse nascondeva il colore del campanello premuto. Corretti guardando le schermate.
+- **Misure:** Lighthouse telefono sulla versione compilata: **100** in prestazioni e **100** in accessibilità; 45 KB in tutto, contenuto principale in 0,6 s. Giancarlo porta un prezzo da 160 a 175 € e la vetrina ricaricata lo mostra in **0,1 s** dal clic su «Salva» (rete locale): risposta alla domanda 1 della scheda.
+- **Limiti noti:** nessuna protezione contro chi manda molte richieste false. «Marelli ti richiama oggi» è il testo della progettazione, ma la domenica sera promette troppo: da decidere.
+- **Da verificare a mano dall'utente:** il messaggio Telegram su un telefono vero (serve creare un bot, vedi README). L'invio è stato provato solo con un server finto nei test.
+
+## 2026-12-19 — Task 10: README e copia pulita
+
+- **IA:** README completo. Il progetto è stato copiato in una cartella vuota, senza `node_modules` né file `.env`, con un database nuovo, e il README è stato seguito dall'inizio: `npm install`, `npm run setup`, `npm run dev` e `npm test` funzionano al primo tentativo. `CREDENZIALI.md` rigenerato è identico a quello nel repository.
+- **Limite della prova:** stesso computer, con le immagini Docker già scaricate. Non è una macchina davvero nuova.
+- **I tre scenari della scheda**, in Chrome a 390×844 con uno script:
+  - domenica sera: Giancarlo cambia il prezzo dal telefono e la vetrina lo mostra;
+  - garage: 4 foto (2,9 MB l'una) inviate senza rete → «Foto 0 di 4 inviate»; tornata la rete, 4 su 4 in **1,5 s** e Sara le vede;
+  - fiera: il collega preme la sua fascia, chiede la prova e la richiesta compare nello studio.
+- **Suite completa: 196/196.**
