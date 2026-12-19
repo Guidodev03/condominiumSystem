@@ -1,12 +1,150 @@
 ---
+import Pagina from '../layouts/Pagina.astro';
+import { FASCE, euro, paragrafi } from '../lib/prezzi';
+import { anonimo } from '../lib/supabase';
+
+const { data: pagina, error } = await anonimo
+  .from('pagina_pubblica')
+  .select('testo, prezzo_fino_50, prezzo_51_150, prezzo_oltre_150')
+  .eq('id', 1)
+  .single();
+if (error) console.error('pagina pubblica non letta:', error.message);
+Astro.response.headers.set('Cache-Control', 'no-store'); // mai un prezzo vecchio
+
+const prova = Astro.locals.prova;
+if (prova) Astro.response.status = prova.nonSalvata ? 503 : 422;
+else if (!pagina) Astro.response.status = 503;
+
+const fasce = pagina && FASCE.map((f) => ({ ...f, prezzo: euro(pagina[`prezzo_${f.id}`]) }));
+
+type Campo = { nome: string; etichetta: string; tipo?: string; tastiera?: 'numeric' | 'tel'; riempi: 'name' | 'organization' | 'tel' | 'off' };
+const CAMPI: Campo[] = [
+  { nome: 'nome', etichetta: 'Nome e cognome', riempi: 'name' },
+  { nome: 'studio', etichetta: 'Nome dello studio', riempi: 'organization' },
+  { nome: 'n_condomini', etichetta: 'Quanti condomini amministri', tastiera: 'numeric', riempi: 'off' },
+  { nome: 'telefono', etichetta: 'Telefono', tipo: 'tel', tastiera: 'tel', riempi: 'tel' },
+];
+const primoErrore = CAMPI.find((c) => prova?.errori[c.nome])?.nome;
 ---
-<html lang="it">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Il Pianerottolo — per amministratori</title>
-  </head>
-  <body>
-    <h1>Il Pianerottolo</h1>
-  </body>
-</html>
+<Pagina
+  titolo={`${primoErrore ? 'Controlla i dati: ' : ''}Il Pianerottolo per gli amministratori di condominio`}
+  descrizione="Quanto costa Il Pianerottolo per il tuo studio, e come provarlo gratis."
+>
+  <main>
+    <div class="parete">
+      <div class="dentro ingresso">
+        <div class="presentazione">
+          <p class="marchio">Il Pianerottolo</p>
+          <h1>Quanto costa per il tuo studio</h1>
+          {pagina && paragrafi(pagina.testo).map((p) => <p class="testo">{p}</p>)}
+        </div>
+
+        {fasce ? (
+          <section class="citofono" aria-labelledby="domanda">
+            <h2 id="domanda">Quanti condomini amministri?</h2>
+            <div class="campanelli">
+              {fasce.map((f) => (
+                <button type="button" aria-pressed="false" data-fascia={f.id} data-prezzo={f.prezzo}>
+                  <span class="targhetta">{f.nome}</span>
+                  <span class="tasto" aria-hidden="true"></span>
+                </button>
+              ))}
+            </div>
+            <p class="schermo" role="status" data-schermo>
+              <span class="invito">Premi il tuo pulsante: qui vedi il prezzo.</span>
+            </p>
+            <ul class="lista-prezzi">
+              {fasce.map((f) => <li><span>{f.nome} condomini</span> <strong>{f.prezzo}</strong> <span>al mese</span></li>)}
+            </ul>
+          </section>
+        ) : (
+          <div class="citofono" role="alert">
+            <h2>I prezzi non si caricano</h2>
+            <p>Ricarica la pagina tra un minuto, oppure chiama lo studio Marelli allo <a href="tel:+390301234567">030 1234567</a>.</p>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <section class="dentro prova" aria-labelledby="titolo-prova">
+      <div>
+        <h2 id="titolo-prova">Provalo gratis</h2>
+        <p>Lascia il tuo numero: ti richiama Marelli in persona e lo prepara per il tuo studio.</p>
+      </div>
+      <form method="post" action="/api/prova" novalidate data-prova>
+        {prova?.nonSalvata && (
+          <p class="avviso" role="alert" tabindex="-1" autofocus>
+            La richiesta non è partita. Quello che hai scritto è ancora qui: riprova tra un minuto, oppure chiama lo <a href="tel:+390301234567">030 1234567</a>.
+          </p>
+        )}
+        {CAMPI.map(({ nome, etichetta, tipo = 'text', tastiera, riempi }) => {
+          const errore = prova?.errori[nome];
+          return (
+            <div class="campo">
+              <label for={nome}>{etichetta}</label>
+              <input
+                id={nome}
+                name={nome}
+                type={tipo}
+                inputmode={tastiera}
+                autocomplete={riempi}
+                required
+                value={prova?.valori[nome]}
+                aria-invalid={errore ? 'true' : undefined}
+                aria-describedby={errore ? `errore-${nome}` : undefined}
+                autofocus={nome === primoErrore}
+              />
+              {errore && <p class="errore" id={`errore-${nome}`}>{errore}</p>}
+            </div>
+          );
+        })}
+        <button class="invia">Chiedi la prova gratuita</button>
+        <p class="nota">Usiamo questi dati solo per richiamarti.</p>
+      </form>
+    </section>
+  </main>
+</Pagina>
+
+<script>
+  import { fasciaPer } from '../lib/prezzi';
+
+  const campanelli = [...document.querySelectorAll<HTMLButtonElement>('[data-fascia]')];
+  const schermo = document.querySelector('[data-schermo]');
+
+  function suona(scelto: HTMLButtonElement) {
+    if (!schermo || scelto.getAttribute('aria-pressed') === 'true') return;
+    for (const c of campanelli) c.setAttribute('aria-pressed', String(c === scelto));
+    const prezzo = document.createElement('strong');
+    prezzo.textContent = scelto.dataset.prezzo!;
+    const periodo = document.createElement('span');
+    periodo.textContent = ' al mese';
+    schermo.replaceChildren(prezzo, periodo);
+  }
+  for (const c of campanelli) c.addEventListener('click', () => suona(c));
+
+  // Chi scrive il numero nel modulo trova già premuto il pulsante giusto.
+  const numero = document.querySelector<HTMLInputElement>('#n_condomini');
+  const segui = () => {
+    const fascia = fasciaPer(Number(numero?.value || Number.NaN));
+    const giusto = campanelli.find((c) => c.dataset.fascia === fascia);
+    if (giusto) suona(giusto);
+  };
+  numero?.addEventListener('change', segui);
+  segui();
+
+  // Un secondo tocco su «Chiedi» non deve mandare due richieste.
+  const modulo = document.querySelector<HTMLFormElement>('[data-prova]');
+  const invia = modulo?.querySelector<HTMLButtonElement>('.invia');
+  const testoInvia = invia?.textContent ?? '';
+  modulo?.addEventListener('submit', () => {
+    if (!invia) return;
+    invia.disabled = true;
+    invia.textContent = 'Invio…';
+  });
+  // Tornando indietro il browser può rimostrare la pagina com'era: il pulsante va riacceso.
+  window.addEventListener('pageshow', () => {
+    if (!invia) return;
+    invia.disabled = false;
+    invia.textContent = testoInvia;
+  });
+</script>

@@ -1,0 +1,20 @@
+---
+import '@fontsource-variable/archivo';
+import '../stile.css';
+
+const { titolo, descrizione } = Astro.props as { titolo: string; descrizione?: string };
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1f4e3d" />
+    {descrizione && <meta name="description" content={descrizione} />}
+    <link rel="icon" type="image/png" href="/icona.png" />
+    <title>{titolo}</title>
+    <!-- Prima di disegnare la pagina: con JavaScript si vede il citofono, senza la lista dei prezzi. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body><slot /></body>
+</html>
