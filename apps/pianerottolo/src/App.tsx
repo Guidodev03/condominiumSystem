@@ -5,7 +5,6 @@ import Entra from './pages/Entra';
 import LoginStudio from './pages/LoginStudio';
 import Benvenuto from './pages/Benvenuto';
 import HomeResidente from './pages/residente/Home';
-import HomeStudio from './pages/studio/Home';
 
 // Chunk separato: il CSS e il font dello studio non arrivano mai sul telefono di un residente.
 const LayoutStudio = lazy(() => import('./pages/studio/LayoutStudio'));
@@ -13,6 +12,8 @@ const LayoutStudio = lazy(() => import('./pages/studio/LayoutStudio'));
 const Segnalazioni = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Segnalazioni })));
 const DocumentiStudio = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.DocumentiStudio })));
 const Residenti = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Residenti })));
+const Richieste = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Richieste })));
+const PaginaPubblica = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.PaginaPubblica })));
 
 export default function App() {
   const { profilo, caricamento } = useProfilo();
@@ -62,7 +63,28 @@ export default function App() {
             </Suspense>
           }
         />
-        <Route path="*" element={<HomeStudio profilo={profilo!} />} />
+        <Route
+          path="richieste"
+          element={
+            <Suspense fallback={<p role="status">Un momento…</p>}>
+              <Richieste />
+            </Suspense>
+          }
+        />
+        {/* Il menu la mostra solo al titolare; chi scrive l'indirizzo a mano torna alle segnalazioni. */}
+        <Route
+          path="pagina-pubblica"
+          element={
+            profilo?.ruolo === 'titolare' ? (
+              <Suspense fallback={<p role="status">Un momento…</p>}>
+                <PaginaPubblica />
+              </Suspense>
+            ) : (
+              <Navigate to="/studio/segnalazioni" replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/studio/segnalazioni" replace />} />
       </Route>
       <Route
         path="/*"

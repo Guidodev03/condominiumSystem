@@ -50,6 +50,7 @@ describe('LayoutStudio: il menu laterale dell’area studio', () => {
       'Segnalazioni',
       'Documenti',
       'Residenti',
+      'Richieste di prova',
       'Pagina pubblica',
     ]);
     for (const voce of voci) {

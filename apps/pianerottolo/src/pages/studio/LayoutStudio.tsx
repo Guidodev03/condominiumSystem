@@ -1,7 +1,7 @@
 import './studio.css'; // prima delle pagine: a parità di peso vince lo stile della pagina
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
-import { FileText, Globe, LogOut, Menu, TriangleAlert, Users, X, type LucideIcon } from 'lucide-react';
+import { FileText, Globe, LogOut, Menu, PhoneIncoming, TriangleAlert, Users, X, type LucideIcon } from 'lucide-react';
 import { Toaster } from 'sonner';
 import '@fontsource-variable/inter';
 import type { Profilo } from '../../lib/accesso';
@@ -11,6 +11,8 @@ import { supabase } from '../../lib/supabase';
 export { default as Segnalazioni } from './Segnalazioni';
 export { default as DocumentiStudio } from './DocumentiStudio';
 export { default as Residenti } from './Residenti';
+export { default as Richieste } from './Richieste';
+export { default as PaginaPubblica } from './PaginaPubblica';
 
 type Voce = { a: string; testo: string; Icona: LucideIcon; soloTitolare?: boolean };
 
@@ -18,6 +20,7 @@ const VOCI: Voce[] = [
   { a: '/studio/segnalazioni', testo: 'Segnalazioni', Icona: TriangleAlert },
   { a: '/studio/documenti', testo: 'Documenti', Icona: FileText },
   { a: '/studio/residenti', testo: 'Residenti', Icona: Users },
+  { a: '/studio/richieste', testo: 'Richieste di prova', Icona: PhoneIncoming },
   // Nasconderla è solo chiarezza: chi non è titolare viene comunque fermato dalla RLS (task 2).
   { a: '/studio/pagina-pubblica', testo: 'Pagina pubblica', Icona: Globe, soloTitolare: true },
 ];

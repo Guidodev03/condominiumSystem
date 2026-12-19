@@ -1,0 +1,67 @@
+/* Pagina pubblica: il titolare scrive a sinistra e a destra vede la pagina del collega
+   cambiare mentre scrive. Stesse misure della schermata «Documenti». */
+.pp { max-width: 1080px; }
+.pp p { margin: 0; }
+.studio .pp h1 { margin-bottom: 6px; }
+.pp-ultimo { margin-bottom: 28px !important; color: var(--s-secondario); font-size: 15px; }
+.pp-colonne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 56px; align-items: start; }
+
+.pp-campi { display: grid; gap: 28px; margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
+.pp-aiuto { color: var(--s-secondario); font-size: 15px; }
+.pp-campo > .pp-aiuto { margin: -2px 0 8px; }
+
+.pp-campo textarea {
+  display: block; width: 100%; min-height: 200px; padding: 12px 14px;
+  font: inherit; font-size: 16px; line-height: 1.55; resize: vertical;
+  field-sizing: content; /* cresce con il testo, dove il browser lo sa fare */
+  border: 1px solid var(--bordo); border-radius: 12px; background: #fff;
+}
+.pp-campo textarea:focus-visible { outline: 3px solid #f4b400; outline-offset: 2px; }
+.pp-conta { margin-top: 6px !important; text-align: right; font-size: 14px; color: var(--s-secondario); font-variant-numeric: tabular-nums; }
+.pp-conta[data-troppo='true'] { color: var(--errore); font-weight: 600; }
+
+.pp-prezzi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pp-prezzi legend { grid-column: 1 / -1; margin: 0 0 10px; padding: 0; font-size: 15px; font-weight: 600; }
+/* Il simbolo € dentro il campo, a destra, come lo si scriverebbe a mano. */
+.pp-euro { position: relative; }
+.pp .pp-euro input { width: 100%; padding-right: 40px; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pp-euro span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--s-secondario); pointer-events: none; }
+
+.pp-campo [aria-invalid='true'] { border-color: var(--errore); }
+.pp .pp-errore { margin-top: 6px; color: var(--errore); font-size: 15px; font-weight: 500; }
+.pp .pp-avviso { margin-bottom: 18px; padding: 12px 14px; border-radius: 10px; background: #fff3d6; color: #5c3b00; font-size: 15px; }
+.pp form > .avviso { margin-bottom: 20px; }
+.pp-azioni { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+.pp-modifiche { color: #5c3b00; font-size: 15px; font-weight: 500; }
+.pp-modifiche::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e0a100; vertical-align: 1px; }
+
+/* ---------- anteprima ---------- */
+.pp-anteprima {
+  position: sticky; top: 0;
+  padding: 24px; border-radius: var(--s-raggio); background: var(--s-laterale); border: 1px solid var(--s-bordo);
+}
+.studio .pp-anteprima > h2 { margin: 0; font-size: 18px; }
+.pp-anteprima > .pp-aiuto { margin: 4px 0 16px; }
+.pp-foglio { padding: 22px 20px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.pp-testo { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.pp-testo + .pp-testo { margin-top: 0.8em !important; }
+.pp-domanda { margin: 22px 0 10px !important; font-weight: 600; }
+.pp-fasce { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pp-fasce button {
+  min-height: 48px; padding: 4px 6px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2;
+  color: var(--s-testo); background: #fff; border: 1px solid var(--bordo); border-radius: 10px; cursor: pointer;
+}
+.pp-fasce button[aria-pressed='true'] { color: #fff; background: var(--verde); border-color: var(--verde); }
+.pp-prezzo { display: flex; align-items: baseline; gap: 10px; margin-top: 18px !important; }
+.pp-prezzo strong { font-size: 44px; font-weight: 650; letter-spacing: -0.02em; color: var(--verde); font-variant-numeric: tabular-nums; }
+.pp-prezzo span { color: var(--s-secondario); }
+
+@media (max-width: 1099px) {
+  .pp-colonne { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pp-anteprima { position: static; }
+}
+@media (max-width: 767px) {
+  .pp-prezzi { grid-template-columns: minmax(0, 1fr); }
+  .pp-azioni .pulsante { width: 100%; }
+  .pp-anteprima { padding: 20px 16px; }
+}
