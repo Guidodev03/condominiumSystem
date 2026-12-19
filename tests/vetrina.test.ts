@@ -67,7 +67,7 @@ describe('richiesta di prova', () => {
     expect(await righe()).toMatchObject([
       { nome: 'Paola Neri', n_condomini: 72, telefono: '3331234567', notificata_at: null, errore_notifica: 'non configurata' },
     ]);
-    expect(await (await fetch(`${base}/grazie`)).text()).toContain('Marelli ti richiama');
+    expect(await (await fetch(`${base}/grazie`)).text()).toContain('Marelli ti richiama al più presto');
   });
 
   test('un modulo inviato da un altro sito viene rifiutato', async () => {

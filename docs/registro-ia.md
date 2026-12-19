@@ -213,7 +213,8 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - i test davano 404 su ogni pagina: Astro non funziona con la variabile `VITEST`. Ora il server dei test è un processo a parte;
   - a 390 px il prezzo finiva sotto il bordo dello schermo, e il passaggio del mouse nascondeva il colore del campanello premuto. Corretti guardando le schermate.
 - **Misure:** Lighthouse telefono sulla versione compilata: **100** in prestazioni e **100** in accessibilità; 45 KB in tutto, contenuto principale in 0,6 s. Giancarlo porta un prezzo da 160 a 175 € e la vetrina ricaricata lo mostra in **0,1 s** dal clic su «Salva» (rete locale): risposta alla domanda 1 della scheda.
-- **Limiti noti:** nessuna protezione contro chi manda molte richieste false. «Marelli ti richiama oggi» è il testo della progettazione, ma la domenica sera promette troppo: da decidere.
+- **Limiti noti:** nessuna protezione contro chi manda molte richieste false.
+- **Utente:** ha cambiato la conferma da «Marelli ti richiama oggi» (testo della progettazione) a **«Marelli ti richiama al più presto»**: la domenica sera «oggi» prometteva troppo.
 - **Da verificare a mano dall'utente:** il messaggio Telegram su un telefono vero (serve creare un bot, vedi README). L'invio è stato provato solo con un server finto nei test.
 
 ## 2026-12-19 — Task 10: README e copia pulita
