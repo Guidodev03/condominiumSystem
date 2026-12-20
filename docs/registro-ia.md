@@ -242,3 +242,4 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Test:** 10 nuovi, scritti prima del codice. Il test che elenca le voci del menu è stato aggiornato per la voce nuova.
 - **Errori dell'IA trovati dai test:** il lettore di schermo avrebbe detto «Segnalazioni3», senza spazio; un `beforeEach` restituiva una funzione e Vitest la eseguiva come pulizia.
 - **Verificato in Chrome** con uno script, a 1440 e 390 px: le schermate principali di studio, residenti e vetrina, senza scorrimento orizzontale. Le segnalazioni finte usate per la prova sono state cancellate. Lighthouse non è stato rimisurato.
+- **Dati finti per il grafico** (chiesti dall'utente): `npm run guasti-demo` aggiunge segnalazioni sulle ultime 8 settimane, rilanciarlo non crea doppioni e `-- --togli` le cancella. Funziona solo sul Supabase locale.

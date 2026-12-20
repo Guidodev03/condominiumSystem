@@ -40,6 +40,8 @@ Link dei residenti, email e password sono in [CREDENZIALI.md](CREDENZIALI.md).
 3. **Titolare.** Entra come Giancarlo, apri «Pagina pubblica», cambia un prezzo e salva. Ricarica la vetrina: il prezzo è già quello nuovo.
 4. **Collega.** Nella vetrina premi la tua fascia, poi compila «Provalo gratis». La richiesta compare nello studio, in «Richieste di prova».
 
+Per vedere la «Panoramica» con il grafico pieno: `npm run guasti-demo` aggiunge segnalazioni finte (senza foto) sulle ultime 8 settimane; `npm run guasti-demo -- --togli` le cancella.
+
 Residenti e studio usano lo stesso indirizzo: per tenerli aperti insieme serve una finestra in incognito, altrimenti il secondo accesso sostituisce il primo.
 
 ### Senza rete
