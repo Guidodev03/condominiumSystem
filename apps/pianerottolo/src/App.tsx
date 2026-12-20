@@ -9,6 +9,7 @@ import HomeResidente from './pages/residente/Home';
 // Chunk separato: il CSS e il font dello studio non arrivano mai sul telefono di un residente.
 const LayoutStudio = lazy(() => import('./pages/studio/LayoutStudio'));
 // Stesso chunk del layout: così resta fuori anche dalla cache iniziale della PWA (vite.config.ts).
+const Panoramica = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Panoramica })));
 const Segnalazioni = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Segnalazioni })));
 const DocumentiStudio = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.DocumentiStudio })));
 const Residenti = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Residenti })));
@@ -37,8 +38,15 @@ export default function App() {
           )
         }
       >
-        {/* Lo studio entra subito sui guasti da seguire. */}
-        <Route index element={<Navigate to="segnalazioni" replace />} />
+        <Route index element={<Navigate to="panoramica" replace />} />
+        <Route
+          path="panoramica"
+          element={
+            <Suspense fallback={<p role="status">Un momento…</p>}>
+              <Panoramica />
+            </Suspense>
+          }
+        />
         <Route
           path="segnalazioni"
           element={
@@ -71,7 +79,7 @@ export default function App() {
             </Suspense>
           }
         />
-        {/* Il menu la mostra solo al titolare; chi scrive l'indirizzo a mano torna alle segnalazioni. */}
+        {/* Il menu la mostra solo al titolare; chi scrive l'indirizzo a mano torna alla panoramica. */}
         <Route
           path="pagina-pubblica"
           element={
@@ -80,11 +88,11 @@ export default function App() {
                 <PaginaPubblica />
               </Suspense>
             ) : (
-              <Navigate to="/studio/segnalazioni" replace />
+              <Navigate to="/studio/panoramica" replace />
             )
           }
         />
-        <Route path="*" element={<Navigate to="/studio/segnalazioni" replace />} />
+        <Route path="*" element={<Navigate to="/studio/panoramica" replace />} />
       </Route>
       <Route
         path="/*"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft, Check, Clock } from 'lucide-react';
 import { Link } from 'react-router';
 import { elencoCoda, type SegnalazioneInCoda } from '../../lib/coda';
 import { caricaMieSegnalazioni, etichettaStato, type Segnalazione } from '../../lib/segnalazioni';
@@ -42,7 +43,7 @@ export default function MieSegnalazioni() {
 
   return (
     <main>
-      <Link className="pulsante secondario" to="/">← Torna all'inizio</Link>
+      <Link className="pulsante secondario" to="/"><ArrowLeft aria-hidden="true" size={22} /> Torna all'inizio</Link>
       <h1>Le mie segnalazioni</h1>
 
       {senzaRete && <p className="avviso info">Manca la rete: lo stato dallo studio si aggiorna quando torna.</p>}
@@ -78,7 +79,7 @@ function StatoFoto({ voce }: { voce: SegnalazioneInCoda }) {
     <ul className="stato-foto">
       {voce.foto.map((f, i) => (
         <li key={f.id}>
-          Foto {i + 1}: {f.inviata ? '✓ Inviata' : '⏳ In attesa di rete'}
+          Foto {i + 1}: {f.inviata ? <><Check aria-hidden="true" size={20} /> Inviata</> : <><Clock aria-hidden="true" size={20} /> In attesa di rete</>}
         </li>
       ))}
     </ul>

@@ -1,13 +1,21 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import type { Profilo } from '../../lib/accesso';
 
 // Il client Supabase vero vuole le variabili d'ambiente: qui serve solo «Esci».
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { signOut: vi.fn() } } }));
 
+const contaAperte = vi.fn();
+vi.mock('../../lib/studio', async (originale) => ({
+  ...(await originale<typeof import('../../lib/studio')>()),
+  contaAperte: () => contaAperte(),
+}));
+
+import { SEGNALAZIONI_CAMBIATE } from '../../lib/studio';
 import LayoutStudio from './LayoutStudio';
 
+beforeEach(() => void contaAperte.mockResolvedValue(0)); // void: una funzione restituita qui verrebbe eseguita come pulizia
 afterEach(cleanup);
 
 const sara: Profilo = { user_id: 'u1', codice: null, nome: 'Sara', ruolo: 'dipendente' };
@@ -47,6 +55,7 @@ describe('LayoutStudio: il menu laterale dell’area studio', () => {
     const menu = mostra(giancarlo);
     const voci = menu.getAllByRole('link');
     expect(voci.map((v) => v.textContent?.trim())).toEqual([
+      'Panoramica',
       'Segnalazioni',
       'Documenti',
       'Residenti',
@@ -56,6 +65,24 @@ describe('LayoutStudio: il menu laterale dell’area studio', () => {
     for (const voce of voci) {
       expect(voce.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     }
+  });
+});
+
+describe('LayoutStudio: il contatore dei guasti da prendere in carico', () => {
+  test('sta accanto a «Segnalazioni», ha un nome e si aggiorna quando uno stato cambia', async () => {
+    contaAperte.mockResolvedValue(3);
+    const menu = mostra(sara);
+    expect(await menu.findByRole('link', { name: 'Segnalazioni 3 da prendere in carico' })).toBeTruthy();
+    contaAperte.mockResolvedValue(2);
+    act(() => void window.dispatchEvent(new Event(SEGNALAZIONI_CAMBIATE)));
+    expect(await menu.findByRole('link', { name: 'Segnalazioni 2 da prendere in carico' })).toBeTruthy();
+  });
+
+  test('se il conteggio non arriva il menu funziona lo stesso', async () => {
+    contaAperte.mockRejectedValue(new Error('rete'));
+    const menu = mostra(sara);
+    await act(async () => {});
+    expect(menu.getByRole('link', { name: 'Segnalazioni' })).toBeTruthy();
   });
 });
 

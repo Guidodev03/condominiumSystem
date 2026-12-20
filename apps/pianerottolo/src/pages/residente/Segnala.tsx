@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { ArrowLeft, Camera, CircleCheck, ClipboardList } from 'lucide-react';
 import { Link } from 'react-router';
 import { accoda, elencoCoda, MAX_DESCRIZIONE, MAX_FOTO, type SegnalazioneInCoda } from '../../lib/coda';
 import { comprimiFoto } from '../../lib/foto';
@@ -71,7 +72,7 @@ export default function Segnala() {
   if (erroreCaricamento) {
     return (
       <main>
-        <Link className="pulsante secondario" to="/">← Torna all'inizio</Link>
+        <Link className="pulsante secondario" to="/"><ArrowLeft aria-hidden="true" size={22} /> Torna all'inizio</Link>
         <div className="avviso errore" role="alert">
           <p><strong>Manca la rete.</strong> Riprovate tra poco.</p>
           <button className="pulsante" onClick={carica}>Riprova</button>
@@ -83,7 +84,7 @@ export default function Segnala() {
 
   return (
     <main>
-      <Link className="pulsante secondario" to="/">← Torna all'inizio</Link>
+      <Link className="pulsante secondario" to="/"><ArrowLeft aria-hidden="true" size={22} /> Torna all'inizio</Link>
       <h1>Segnala un guasto</h1>
 
       {palazzine.length > 1 && (
@@ -120,7 +121,7 @@ export default function Segnala() {
         />
         {/* Il campo file vero è invisibile ma resta raggiungibile con la tastiera; si vede questa etichetta-pulsante. */}
         <label htmlFor={idFoto} className={`pulsante grande ${foto.length >= MAX_FOTO ? 'spento' : ''}`}>
-          📷 Scatta o scegli le foto
+          <Camera aria-hidden="true" size={28} /> Scatta o scegli le foto
         </label>
         <p className="aiuto">Da 1 a {MAX_FOTO} foto. Ne hai scelte {foto.length}.</p>
         {troppeFoto && <p className="avviso info">Al massimo {MAX_FOTO} foto: le altre non sono state aggiunte.</p>}
@@ -192,7 +193,7 @@ function Conferma({ voce }: { voce: SegnalazioneInCoda }) {
   const finito = arrivate === totale;
   return (
     <main>
-      <h1>{finito ? '✓ Segnalazione inviata' : 'Segnalazione salvata'}</h1>
+      <h1>{finito ? <><CircleCheck aria-hidden="true" size={28} /> Segnalazione inviata</> : 'Segnalazione salvata'}</h1>
       <p role="status" className="contatore-foto">
         Foto {arrivate} di {totale} inviate
       </p>
@@ -204,8 +205,8 @@ function Conferma({ voce }: { voce: SegnalazioneInCoda }) {
         </p>
       )}
       <div className="pila">
-        <Link className="pulsante grande" to="/segnalazioni">📋 Le mie segnalazioni</Link>
-        <Link className="pulsante secondario" to="/">← Torna all'inizio</Link>
+        <Link className="pulsante grande" to="/segnalazioni"><ClipboardList aria-hidden="true" size={28} /> Le mie segnalazioni</Link>
+        <Link className="pulsante secondario" to="/"><ArrowLeft aria-hidden="true" size={22} /> Torna all'inizio</Link>
       </div>
     </main>
   );

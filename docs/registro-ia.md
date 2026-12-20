@@ -226,3 +226,19 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
   - garage: 4 foto (2,9 MB l'una) inviate senza rete → «Foto 0 di 4 inviate»; tornata la rete, 4 su 4 in **1,5 s** e Sara le vede;
   - fiera: il collega preme la sua fascia, chiede la prova e la richiesta compare nello studio.
 - **Suite completa: 196/196.**
+
+## 2026-12-20 — Nuovo stile e schermata «Panoramica»
+
+- **Utente:** ha scelto come riferimento il template CampaignHub (v0) e ha approvato la proposta dell'IA, compresi il passaggio dal verde al blu e una schermata nuova, la «Panoramica».
+- **IA:** ha adattato il CSS esistente. Non ha installato Tailwind e shadcn, usati dal template: avrebbero obbligato a riscrivere tutte le schermate per ottenere lo stesso aspetto.
+- **Scelte di frontend, da rivedere:**
+  - **studio:** sfondo grigio-azzurro, schede bianche, pulsanti rettangolari, menu diviso in «Palazzine» e «Colleghi», utente in alto a destra. Accanto a «Segnalazioni» c'è il numero dei guasti da prendere in carico;
+  - **residenti:** stessi colori e schede, icone disegnate al posto delle emoji. Testo a 20 px e pulsanti grandi non cambiano;
+  - **vetrina:** cambia solo la tavolozza, la pulsantiera del citofono resta;
+  - niente ricerca globale, messaggi e notifiche del template: non avrebbero avuto nulla dietro.
+- **«Panoramica»:** è la prima schermata dello studio (prima era «Segnalazioni»). Quattro cifre, i guasti segnalati nelle ultime 8 settimane e i tre che aspettano da più tempo, tutto con dati veri.
+  - Il grafico è HTML e CSS, senza librerie. Ha un colore solo perché la serie è una sola: nel template i colori diversi non significano nulla. Per il lettore di schermo è un elenco di frasi.
+  - Le cifre le conta il database, così il limite di 1000 righe di Supabase non le falsa.
+- **Test:** 10 nuovi, scritti prima del codice. Il test che elenca le voci del menu è stato aggiornato per la voce nuova.
+- **Errori dell'IA trovati dai test:** il lettore di schermo avrebbe detto «Segnalazioni3», senza spazio; un `beforeEach` restituiva una funzione e Vitest la eseguiva come pulizia.
+- **Verificato in Chrome** con uno script, a 1440 e 390 px: le schermate principali di studio, residenti e vetrina, senza scorrimento orizzontale. Le segnalazioni finte usate per la prova sono state cancellate. Lighthouse non è stato rimisurato.

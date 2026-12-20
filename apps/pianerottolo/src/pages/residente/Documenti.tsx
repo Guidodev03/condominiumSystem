@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import VisorePDF from '../../components/VisorePDF';
 import { apriDocumento, caricaDocumenti, ultimaAssemblea, type Documento, type Palazzina } from '../../lib/documenti';
@@ -57,7 +58,7 @@ export default function Documenti() {
 
   return (
     <main>
-      <Link className="pulsante secondario" to="/">← Torna all'inizio</Link>
+      <Link className="pulsante secondario" to="/"><ArrowLeft aria-hidden="true" size={22} /> Torna all'inizio</Link>
       <h1>I documenti della mia palazzina</h1>
 
       {stato === 'attesa' && <p role="status">Un momento…</p>}
@@ -87,7 +88,7 @@ export default function Documenti() {
                   <ul className="pila elenco-documenti">
                     {docs.map((d) => (
                       <li key={d.id} className="documento">
-                        <span>{d.tipo === 'verbale' ? '📄 Verbale' : '💶 Preventivo'}</span>
+                        <span>{d.tipo === 'verbale' ? 'Verbale' : 'Preventivo'}</span>
                         <strong>{d.titolo}</strong>
                         <button className="pulsante" onClick={() => apri(d)} disabled={aprendo !== null}>
                           {aprendo === d.id ? 'Apro…' : 'Apri'}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Camera, ClipboardList, FileText } from 'lucide-react';
 import { Route, Routes, Link } from 'react-router';
 import type { Profilo } from '../../lib/accesso';
 import { avviaSincronizzazione } from '../../lib/coda';
@@ -12,9 +13,9 @@ function Inizio({ profilo }: { profilo: Profilo }) {
     <main>
       <h1>Buongiorno, {profilo.nome}</h1>
       <div className="pila">
-        <Link className="pulsante grande" to="/documenti">📄 I documenti della mia palazzina</Link>
-        <Link className="pulsante grande" to="/segnala">📷 Segnala un guasto</Link>
-        <Link className="pulsante secondario" to="/segnalazioni">📋 Le mie segnalazioni</Link>
+        <Link className="pulsante grande" to="/documenti"><FileText aria-hidden="true" size={28} /> I documenti della mia palazzina</Link>
+        <Link className="pulsante grande" to="/segnala"><Camera aria-hidden="true" size={28} /> Segnala un guasto</Link>
+        <Link className="pulsante secondario" to="/segnalazioni"><ClipboardList aria-hidden="true" size={24} /> Le mie segnalazioni</Link>
       </div>
     </main>
   );

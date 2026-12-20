@@ -63,6 +63,16 @@ export async function caricaSegnalazioni(): Promise<SegnalazioneStudio[]> {
   }));
 }
 
+/** Parte dopo ogni cambio di stato: il contatore nel menu si aggiorna subito. */
+export const SEGNALAZIONI_CAMBIATE = 'segnalazioni-cambiate';
+
+/** Quante sono ancora da prendere in carico (il numero accanto a «Segnalazioni»). */
+export async function contaAperte(): Promise<number> {
+  const { count, error } = await supabase.from('segnalazioni').select('id', { count: 'exact', head: true }).eq('stato', 'aperta');
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export type CambioStato = Pick<Segnalazione, 'stato' | 'presa_in_carico_at' | 'chiusa_at'>;
 
 /**
@@ -78,5 +88,6 @@ export async function cambiaStato(id: string, da: StatoSegnalazione, a: StatoSeg
     .select('stato, presa_in_carico_at, chiusa_at')
     .maybeSingle();
   if (error) throw error;
+  window.dispatchEvent(new Event(SEGNALAZIONI_CAMBIATE));
   return data;
 }

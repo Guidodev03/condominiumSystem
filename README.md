@@ -36,7 +36,7 @@ Link dei residenti, email e password sono in [CREDENZIALI.md](CREDENZIALI.md).
 ## Cosa provare
 
 1. **Residente.** Apri il link di Maria Rossi (ROSSI01), con la vista telefono del browser: vede solo i documenti di Via Milano 12. Con «Segnala un guasto» manda una descrizione e fino a 6 foto.
-2. **Studio.** In una finestra in incognito entra come Sara: trova la segnalazione, la prende in carico, pubblica un documento, crea una nuova lettera con il QR.
+2. **Studio.** In una finestra in incognito entra come Sara: la «Panoramica» mostra quanti guasti aspettano. In «Segnalazioni» trova quella nuova, la prende in carico, pubblica un documento, crea una nuova lettera con il QR.
 3. **Titolare.** Entra come Giancarlo, apri «Pagina pubblica», cambia un prezzo e salva. Ricarica la vetrina: il prezzo è già quello nuovo.
 4. **Collega.** Nella vetrina premi la tua fascia, poi compila «Provalo gratis». La richiesta compare nello studio, in «Richieste di prova».
 

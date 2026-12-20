@@ -10,7 +10,7 @@
 .sg p { margin: 0; }
 .sg-nota { color: var(--s-secondario); font-size: 15px; }
 
-.sg-lista { list-style: none; margin: 0; padding: 0; }
+.sg-lista { list-style: none; margin: 12px 0 0; padding: 0 20px; background: #fff; border: 1px solid var(--s-bordo); border-radius: var(--s-raggio); box-shadow: var(--ombra); }
 .sg-riga {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr) auto;
@@ -27,7 +27,7 @@
   display: grid; gap: 4px;
   height: 156px;
   grid-template-columns: 1fr;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
 }
 .sg-foto[data-quante='2'] { grid-template-columns: 1fr 1fr; }
@@ -38,7 +38,7 @@
 .sg-foto li { min-width: 0; min-height: 0; }
 .sg-foto button {
   position: relative; display: block; width: 100%; height: 100%; padding: 0;
-  border: 0; background: #ecece6; cursor: zoom-in; overflow: hidden;
+  border: 0; background: #e8ebf3; cursor: zoom-in; overflow: hidden;
 }
 .studio .sg-foto button:focus-visible { outline-offset: -3px; }
 .sg-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -54,7 +54,7 @@
 .sg-foto:not([data-quante='1']) li:not(:first-child) .sg-rotta { font-size: 0; gap: 0; }
 .sg .sg-senza-foto {
   display: grid; place-items: center; height: 156px; padding: 12px;
-  border: 1px dashed var(--bordo); border-radius: 12px;
+  border: 1px dashed var(--bordo); border-radius: 8px;
   text-align: center; color: var(--s-secondario); font-size: 15px;
 }
 
@@ -67,7 +67,7 @@
 .studio .sg-vuoto h2 { margin: 0 0 8px; }
 
 /* Attesa: stesse misure delle righe vere, così la pagina non salta. */
-.sg-finta span { display: block; border-radius: 12px; background: #efefea; }
+.sg-finta span { display: block; border-radius: 8px; background: #eceef5; }
 .sg-finta span:first-child { height: 156px; }
 .sg-finta span:last-child { height: 24px; width: 60%; }
 
@@ -75,7 +75,7 @@
 .sg-visore { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; color: #fff; }
 .sg-visore header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 24px; }
 .studio .sg-visore h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
-.sg-visore header p { color: #d5dfda; font-size: 15px; }
+.sg-visore header p { color: #d5dae8; font-size: 15px; }
 .sg-scena { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 24px; }
 .sg-scena img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
 .sg-scena .sg-rotta { color: #fff; font-size: 16px; }
