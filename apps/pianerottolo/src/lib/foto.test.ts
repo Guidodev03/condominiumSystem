@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { comprimiFoto } from './foto';
+import { comprimiFoto, FotoNonLeggibile } from './foto';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,9 +48,10 @@ describe('comprimiFoto', () => {
     expect(tele[0]).toMatchObject({ width: 800, height: 600 });
   });
 
-  test('blob non decodificabile (es. HEIC) → restituisce l’originale, senza errori', async () => {
+  // L'originale può contenere la posizione GPS: non deve mai uscire da qui.
+  test('blob non decodificabile (es. HEIC) → errore, mai l’originale', async () => {
     vi.stubGlobal('createImageBitmap', vi.fn(async () => Promise.reject(new DOMException('formato', 'InvalidStateError'))));
     const originale = new Blob(['heic'], { type: 'image/heic' });
-    await expect(comprimiFoto(originale)).resolves.toBe(originale);
+    await expect(comprimiFoto(originale)).rejects.toBeInstanceOf(FotoNonLeggibile);
   });
 });

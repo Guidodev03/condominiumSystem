@@ -7,12 +7,17 @@
 .rs-lista { list-style: none; margin: 8px 0 0; padding: 0 20px; background: #fff; border: 1px solid var(--s-bordo); border-radius: var(--s-raggio); box-shadow: var(--ombra); }
 .rs-lista:empty { display: none; }
 .rs-lista li {
-  display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; align-items: center; gap: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 130px auto auto; align-items: center; gap: 8px;
   padding: 12px 0; border-bottom: 1px solid var(--s-bordo);
 }
 .rs-lista li:last-child { border-bottom: 0; }
 .rs-lista strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .rs-codice { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.rs-dati { display: grid; gap: 12px; margin-top: 20px; }
+.studio .pulsante.pericolo { color: #fff; background: var(--errore); border-color: var(--errore); }
+.studio .pulsante.secondario.pericolo { color: var(--errore); background: #fff; }
+.studio .dialogo > .avviso { margin: 16px 0 0; font-size: 15px; }
 
 /* Dialogo con la lettera: il foglio a sinistra, cosa farne a destra. */
 .studio .dialogo.rs-dialogo-lettera {
@@ -56,8 +61,8 @@
 }
 @media (max-width: 767px) {
   .rs-filtri { grid-template-columns: minmax(0, 1fr); }
-  .rs-lista li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
-  .rs-lista li > div { grid-column: 1 / -1; }
+  .rs-lista li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+  .rs-lista li > div, .rs-codice { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   .rs-foglio .lettera-centro { grid-template-columns: minmax(0, 1fr); }

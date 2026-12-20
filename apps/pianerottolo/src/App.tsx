@@ -4,6 +4,7 @@ import { useProfilo } from './lib/useProfilo';
 import Entra from './pages/Entra';
 import LoginStudio from './pages/LoginStudio';
 import Benvenuto from './pages/Benvenuto';
+import Privacy from './pages/Privacy';
 import HomeResidente from './pages/residente/Home';
 
 // Chunk separato: il CSS e il font dello studio non arrivano mai sul telefono di un residente.
@@ -24,6 +25,7 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/privacy" element={<Privacy />} />
       <Route path="/entra" element={<Entra />} />
       <Route path="/studio/login" element={staff ? <Navigate to="/studio" replace /> : <LoginStudio />} />
       <Route
@@ -67,7 +69,7 @@ export default function App() {
           path="residenti"
           element={
             <Suspense fallback={<p role="status">Un momento…</p>}>
-              <Residenti />
+              <Residenti titolare={profilo?.ruolo === 'titolare'} />
             </Suspense>
           }
         />

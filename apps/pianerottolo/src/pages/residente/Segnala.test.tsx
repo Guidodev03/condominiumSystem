@@ -12,7 +12,11 @@ vi.mock('../../lib/coda', async (originale) => ({
   accoda: (...a: unknown[]) => accoda(...a),
   elencoCoda: () => elencoCoda(),
 }));
-vi.mock('../../lib/foto', () => ({ comprimiFoto: async (b: Blob) => b }));
+const comprimiFoto = vi.fn();
+vi.mock('../../lib/foto', async (originale) => ({
+  ...(await originale<typeof import('../../lib/foto')>()),
+  comprimiFoto: (b: Blob) => comprimiFoto(b),
+}));
 vi.mock('../../lib/segnalazioni', async (originale) => ({
   ...(await originale<typeof import('../../lib/segnalazioni')>()),
   caricaPalazzineMie: () => caricaPalazzineMie(),
@@ -20,6 +24,7 @@ vi.mock('../../lib/segnalazioni', async (originale) => ({
 
 import Segnala from './Segnala';
 import { CodaNonDisponibile } from '../../lib/coda';
+import { FotoNonLeggibile } from '../../lib/foto';
 
 const MILANO = { id: 'p-milano', nome: 'Condominio Via Milano 12' };
 const GRAMSCI = { id: 'p-gramsci', nome: 'Residenza Gramsci' };
@@ -29,6 +34,7 @@ beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:anteprima');
   URL.revokeObjectURL = vi.fn();
   elencoCoda.mockResolvedValue([]);
+  comprimiFoto.mockImplementation(async (b: Blob) => b);
 });
 afterEach(() => {
   cleanup();
@@ -113,6 +119,25 @@ describe('Segnala un guasto', () => {
       screen.getByText("Le foto partiranno da sole quando torna la rete. Puoi chiudere: riapri l'app quando sei di sopra."),
     ).toBeTruthy();
     expect(accoda).toHaveBeenCalledWith({ palazzina_id: MILANO.id, descrizione: 'Perdita', foto: expect.any(Array) });
+  });
+
+  test('una foto che il telefono non sa preparare viene tolta, e niente parte finché il residente non decide', async () => {
+    caricaPalazzineMie.mockResolvedValue([MILANO]);
+    comprimiFoto.mockImplementation(async (f: File) => {
+      if (f.name === 'foto0.jpg') throw new FotoNonLeggibile();
+      return f;
+    });
+    mostra();
+    await screen.findByLabelText(/Cosa è successo/);
+    aggiungiFoto(2);
+    scrivi('Perdita');
+    fireEvent.click(invia());
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/1 foto non si può inviare/);
+    expect(screen.getAllByRole('button', { name: /Togli/ })).toHaveLength(1);
+    expect(accoda).not.toHaveBeenCalled();
+    fireEvent.click(invia());
+    await vi.waitFor(() => expect(accoda).toHaveBeenCalledTimes(1));
   });
 
   test('CodaNonDisponibile → «Non riesco a salvare sul telefono…» e nessun «inviato»', async () => {

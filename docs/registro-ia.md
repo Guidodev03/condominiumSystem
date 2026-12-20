@@ -243,3 +243,17 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Errori dell'IA trovati dai test:** il lettore di schermo avrebbe detto «Segnalazioni3», senza spazio; un `beforeEach` restituiva una funzione e Vitest la eseguiva come pulizia.
 - **Verificato in Chrome** con uno script, a 1440 e 390 px: le schermate principali di studio, residenti e vetrina, senza scorrimento orizzontale. Le segnalazioni finte usate per la prova sono state cancellate. Lighthouse non è stato rimisurato.
 - **Dati finti per il grafico** (chiesti dall'utente): `npm run guasti-demo` aggiunge segnalazioni sulle ultime 8 settimane, rilanciarlo non crea doppioni e `-- --togli` le cancella. Funziona solo sul Supabase locale.
+
+## 2026-12-20 — Privacy e GDPR
+
+- **Utente:** ha chiesto le policy e tutto quello che riguarda il GDPR; ha approvato la proposta e scelto di **rendere anonimi** i guasti di un residente cancellato, invece di eliminarli.
+- **IA:** due informative (residenti e colleghi), scadenze automatiche, copia e cancellazione dei dati di un residente, `docs/gdpr.md`.
+- **Scelte di frontend, da rivedere:**
+  - l'informativa dei residenti usa frasi brevi e testo a 20 px, e si apre anche senza essere entrati;
+  - nessun banner dei cookie: non ce ne sono di tracciamento;
+  - in «Residenti» un solo pulsante in più, «Dati»; la cancellazione chiede conferma e avvisa se ci sono guasti ancora da seguire;
+  - una foto che il telefono non sa ridisegnare viene tolta con un messaggio e il residente decide se inviare le altre.
+- **Comportamenti cambiati, con i loro test:** l'avviso Telegram non contiene più nome e telefono (prima si poteva chiamare dal messaggio); una foto non leggibile non parte più in originale, perché può contenere la posizione GPS.
+- **Deroga alla progettazione:** prevedeva una sola pagina pubblica; l'informativa è la seconda.
+- **Limiti noti:** i file delle foto spariscono quando qualcuno apre lo studio; i dati di un collega si cancellano dal pannello Supabase; i testi sono una bozza, non un parere legale.
+- **Test:** 13 in più, scritti prima del codice, 6 dei quali sul database vero.

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import type { Palazzina } from '../../lib/documenti';
 import { cercaResidenti, rigeneraCodice, urlAccesso, type ResidenteStudio } from '../../lib/residenti';
 import { caricaPalazzineMie } from '../../lib/segnalazioni';
+import DatiResidente from './DatiResidente';
 import './residenti.css';
 
 const PAUSA_RICERCA = 250;
@@ -14,13 +15,14 @@ const elenco = new Intl.ListFormat('it', { type: 'conjunction' });
 
 type Risultati = { residenti: ResidenteStudio[]; altri: boolean };
 
-export default function Residenti() {
+export default function Residenti({ titolare = false }: { titolare?: boolean }) {
   const [palazzine, setPalazzine] = useState<Palazzina[]>([]);
   const [testo, setTesto] = useState('');
   const [palazzina, setPalazzina] = useState('');
   const [risultati, setRisultati] = useState<Risultati | null>(null);
   const [errore, setErrore] = useState(false);
   const [scelto, setScelto] = useState<ResidenteStudio | null>(null);
+  const [dati, setDati] = useState<ResidenteStudio | null>(null);
   const origine = useRef<HTMLElement | null>(null);
   const giro = useRef(0);
 
@@ -99,6 +101,17 @@ export default function Residenti() {
                 <button
                   type="button"
                   className="pulsante secondario"
+                  aria-label={`Dati di ${r.nome}`}
+                  onClick={() => {
+                    origine.current = document.activeElement as HTMLElement | null;
+                    setDati(r);
+                  }}
+                >
+                  Dati
+                </button>
+                <button
+                  type="button"
+                  className="pulsante secondario"
                   aria-label={`Nuovo codice per ${r.nome}`}
                   onClick={() => {
                     origine.current = document.activeElement as HTMLElement | null;
@@ -111,6 +124,23 @@ export default function Residenti() {
             ))}
           </ul>
         </>
+      )}
+
+      {dati && (
+        <DatiResidente
+          residente={dati}
+          titolare={titolare}
+          onFine={(cancellato) => {
+            setDati(null);
+            if (!cancellato) return;
+            origine.current = document.getElementById('rs-cerca'); // la riga sta per sparire
+            cerca();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            origine.current?.focus();
+          }}
+        />
       )}
 
       {scelto && (

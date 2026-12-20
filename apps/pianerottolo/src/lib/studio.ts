@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import type { Segnalazione, StatoSegnalazione } from './segnalazioni';
 
 export type FotoStudio = { id: string; url: string | null };
-export type SegnalazioneStudio = Segnalazione & { palazzina: string; autore: string; foto: FotoStudio[] };
+export type SegnalazioneStudio = Segnalazione & { palazzina: string; /** null: il residente è stato cancellato. */ autore: string | null; foto: FotoStudio[] };
 
 /** Una segnalazione va solo avanti: aperta → presa in carico → chiusa. */
 export function prossimoStato(s: StatoSegnalazione): 'presa_in_carico' | 'chiusa' | null {
@@ -38,7 +38,7 @@ async function firmaFoto(percorsi: string[]) {
 
 type Riga = Segnalazione & {
   palazzine: { nome: string };
-  profili: { nome: string };
+  profili: { nome: string } | null;
   segnalazione_foto: { id: string; storage_path: string }[];
 };
 
@@ -58,7 +58,7 @@ export async function caricaSegnalazioni(): Promise<SegnalazioneStudio[]> {
   return righe.map(({ palazzine, profili, segnalazione_foto, ...s }) => ({
     ...s,
     palazzina: palazzine.nome,
-    autore: profili.nome,
+    autore: profili?.nome ?? null,
     foto: segnalazione_foto.map((f) => ({ id: f.id, url: linkFoto.get(f.storage_path)?.url ?? null })),
   }));
 }

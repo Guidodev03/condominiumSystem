@@ -151,7 +151,7 @@ export default function Segnalazioni() {
             <Dialog.Content className="dialogo" onCloseAutoFocus={tornaAllOrigine}>
               <Dialog.Title>Il guasto è risolto?</Dialog.Title>
               <Dialog.Description>
-                «{daChiudere.descrizione}» esce da questa lista e {daChiudere.autore} la vede come chiusa. Non si può riaprire.
+                «{daChiudere.descrizione}» esce da questa lista{daChiudere.autore && ` e ${daChiudere.autore} la vede come chiusa`}. Non si può riaprire.
               </Dialog.Description>
               <div className="dialogo-azioni">
                 <Dialog.Close className="pulsante secondario">Annulla</Dialog.Close>
@@ -190,7 +190,7 @@ function Riga({ s, salvando, onApriFoto, onAvanza }: { s: SegnalazioneStudio; sa
   return (
     <li className="sg-riga">
       {s.foto.length === 0 ? (
-        <p className="sg-senza-foto">Foto non ancora arrivate</p>
+        <p className="sg-senza-foto">{s.autore ? 'Foto non ancora arrivate' : 'Foto cancellate'}</p>
       ) : (
         <ul className="sg-foto" data-quante={Math.min(s.foto.length, 4)}>
           {s.foto.slice(0, 4).map((f, i) => (
@@ -207,7 +207,7 @@ function Riga({ s, salvando, onApriFoto, onAvanza }: { s: SegnalazioneStudio; sa
         <h3 id={`titolo-${s.id}`} tabIndex={-1}>{s.descrizione}</h3>
         <p className="sg-dove">{s.palazzina}</p>
         <p className="sg-nota">
-          Da {s.autore}. <time dateTime={s.created_at}>{quandoArrivata(s.created_at)}</time>
+          {s.autore ? `Da ${s.autore}.` : 'Da un residente cancellato.'} <time dateTime={s.created_at}>{quandoArrivata(s.created_at)}</time>
           {!aperta && <>. {etichettaStato(s)}</>}
         </p>
       </div>

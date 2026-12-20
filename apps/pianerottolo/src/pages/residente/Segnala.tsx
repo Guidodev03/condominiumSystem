@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { ArrowLeft, Camera, CircleCheck, ClipboardList } from 'lucide-react';
 import { Link } from 'react-router';
 import { accoda, elencoCoda, MAX_DESCRIZIONE, MAX_FOTO, type SegnalazioneInCoda } from '../../lib/coda';
-import { comprimiFoto } from '../../lib/foto';
+import { comprimiFoto, FotoNonLeggibile } from '../../lib/foto';
 import { caricaPalazzineMie } from '../../lib/segnalazioni';
 import type { Palazzina } from '../../lib/documenti';
 
@@ -16,6 +16,7 @@ export default function Segnala() {
   const [palazzinaScelta, setPalazzinaScelta] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoScelta[]>([]);
   const [troppeFoto, setTroppeFoto] = useState(false);
+  const [nonLeggibili, setNonLeggibili] = useState(0);
   const [descrizione, setDescrizione] = useState('');
   const [invio, setInvio] = useState<'no' | 'in-corso' | 'coda-non-disponibile'>('no');
   const [inviata, setInviata] = useState<SegnalazioneInCoda | null>(null);
@@ -41,6 +42,7 @@ export default function Segnala() {
     const nuove = Array.from(files ?? []);
     const posti = MAX_FOTO - foto.length;
     setTroppeFoto(nuove.length > posti);
+    setNonLeggibili(0);
     setFoto([...foto, ...nuove.slice(0, Math.max(0, posti)).map((file) => ({ file, anteprima: URL.createObjectURL(file) }))]);
   }
 
@@ -55,8 +57,25 @@ export default function Segnala() {
   async function invia() {
     if (!pronta) return;
     setInvio('in-corso');
+    setNonLeggibili(0);
     try {
-      const compresse = await Promise.all(foto.map((f) => comprimiFoto(f.file)));
+      const esiti = await Promise.all(
+        foto.map((f) =>
+          comprimiFoto(f.file).catch((e) => {
+            if (e instanceof FotoNonLeggibile) return null;
+            throw e;
+          }),
+        ),
+      );
+      const compresse = esiti.filter((b) => b !== null);
+      if (compresse.length < foto.length) {
+        // Non si invia a metà di nascosto: si tolgono quelle e decide il residente.
+        foto.forEach((f, i) => esiti[i] === null && URL.revokeObjectURL(f.anteprima));
+        setFoto(foto.filter((_, i) => esiti[i] !== null));
+        setNonLeggibili(foto.length - compresse.length);
+        setInvio('no');
+        return;
+      }
       const voce = await accoda({ palazzina_id: palazzinaScelta!, descrizione, foto: compresse });
       foto.forEach((f) => URL.revokeObjectURL(f.anteprima));
       setInviata(voce);
@@ -153,6 +172,13 @@ export default function Segnala() {
           {descrizione.length} / {MAX_DESCRIZIONE}
         </p>
       </div>
+
+      {nonLeggibili > 0 && (
+        <div className="avviso errore" role="alert">
+          <p><strong>{nonLeggibili === 1 ? '1 foto non si può inviare' : `${nonLeggibili} foto non si possono inviare`}: il telefono non riesce a prepararle.</strong></p>
+          <p>Le abbiamo tolte. Scattate una foto nuova, oppure premete «Invia» con quelle rimaste.</p>
+        </div>
+      )}
 
       {invio === 'coda-non-disponibile' && (
         <div className="avviso errore" role="alert">

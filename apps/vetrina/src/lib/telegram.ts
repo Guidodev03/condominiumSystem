@@ -2,15 +2,12 @@ import type { RichiestaProva } from './prova';
 
 const ATTESA_MAX = 5000; // ms: il collega sta aspettando la pagina di conferma
 
-/** Testo semplice, senza `parse_mode`: un nome con «_» o «<» non può rompere il messaggio. */
+/** Nessun dato personale: Telegram è un servizio esterno. Nome e telefono si leggono nello studio. */
 export function testoTelegram(r: RichiestaProva): string {
-  // Con il prefisso internazionale Telegram riconosce il numero e lo rende toccabile.
-  const telefono = r.telefono.startsWith('+') ? r.telefono : `+39${r.telefono}`;
   return [
     'Nuova richiesta di prova',
-    `${r.nome}, ${r.studio}`,
     r.n_condomini === 1 ? '1 condominio' : `${r.n_condomini} condomini`,
-    telefono,
+    'Nome e telefono sono nello studio, in «Richieste di prova».',
   ].join('\n');
 }
 

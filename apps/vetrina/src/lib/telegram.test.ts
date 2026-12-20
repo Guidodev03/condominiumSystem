@@ -5,12 +5,11 @@ const r = { nome: 'Paola Neri', studio: 'Studio Neri', n_condomini: 72, telefono
 const env = { token: '123:abc', chatId: '42' };
 
 describe('testoTelegram', () => {
-  test('dice chi è, quanti condomini ha e dove chiamare', () => {
+  test('avvisa e dice dove trovare i dati, ma a Telegram non arriva niente di personale', () => {
     const t = testoTelegram(r);
-    for (const pezzo of ['Paola Neri', 'Studio Neri', '72 condomini', '+393331234567']) expect(t).toContain(pezzo);
-  });
-  test('un numero italiano senza prefisso prende +39: così Telegram lo rende toccabile', () => {
-    expect(testoTelegram({ ...r, telefono: '0303456789' })).toContain('+390303456789');
+    expect(t).toContain('72 condomini');
+    expect(t).toContain('«Richieste di prova»');
+    for (const pezzo of ['Paola', 'Neri', '3331234567']) expect(t).not.toContain(pezzo);
   });
   test('un solo condominio', () => expect(testoTelegram({ ...r, n_condomini: 1 })).toContain('1 condominio'));
 });

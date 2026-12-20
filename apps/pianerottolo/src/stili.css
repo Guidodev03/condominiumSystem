@@ -123,6 +123,12 @@ legend { font-weight: 600; padding: 0 0.25rem; }
 .anteprime img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid var(--bordo); }
 .contatore-foto { font-size: 1.3rem; font-weight: 700; }
 
+.nota-privacy { margin-top: 1.5rem; text-align: center; }
+.nota-privacy a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--primario); }
+.privacy ul { margin: 0 0 1rem; padding-left: 1.4rem; }
+.privacy li + li { margin-top: 0.4rem; }
+.privacy a:not(.pulsante) { color: var(--primario); }
+
 /* Le mie segnalazioni */
 .elenco-segnalazioni { list-style: none; padding: 0; margin: 1rem 0; }
 .segnalazione { display: grid; gap: 0.25rem; padding: 1rem; background: var(--sfondo); border: 1px solid var(--bordo-scheda); border-radius: 0.6rem; box-shadow: var(--ombra); }

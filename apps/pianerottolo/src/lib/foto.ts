@@ -1,9 +1,12 @@
+/** Il telefono non sa leggere questa foto (es. HEIC su Android). */
+export class FotoNonLeggibile extends Error {}
+
 /**
  * Riduce una foto del telefono (spesso 4–8 MB) a lato lungo 1600 px, JPEG 0,7:
  * circa 300 KB, abbastanza per vedere un tubo rotto, leggera da inviare in garage.
  *
- * Se il browser non sa decodificarla (es. HEIC su Android), restituisce l'originale:
- * meglio una foto pesante che una foto persa.
+ * Ridisegnarla toglie anche i dati nascosti, come la posizione GPS. Per questo, se il browser
+ * non sa decodificarla, lancia FotoNonLeggibile: l'originale non parte mai, e chi chiama lo dice.
  */
 export async function comprimiFoto(file: Blob, maxLato = 1600, qualita = 0.7): Promise<Blob> {
   try {
@@ -17,7 +20,7 @@ export async function comprimiFoto(file: Blob, maxLato = 1600, qualita = 0.7): P
       bitmap.close();
     }
   } catch {
-    return file;
+    throw new FotoNonLeggibile();
   }
 }
 

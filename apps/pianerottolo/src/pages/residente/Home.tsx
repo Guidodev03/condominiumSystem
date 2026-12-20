@@ -17,6 +17,7 @@ function Inizio({ profilo }: { profilo: Profilo }) {
         <Link className="pulsante grande" to="/segnala"><Camera aria-hidden="true" size={28} /> Segnala un guasto</Link>
         <Link className="pulsante secondario" to="/segnalazioni"><ClipboardList aria-hidden="true" size={24} /> Le mie segnalazioni</Link>
       </div>
+      <p className="nota-privacy"><Link to="/privacy">Come usiamo i vostri dati</Link></p>
     </main>
   );
 }

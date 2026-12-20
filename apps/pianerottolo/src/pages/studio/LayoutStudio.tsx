@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import '@fontsource-variable/inter';
 import type { Profilo } from '../../lib/accesso';
 import { contaAperte, SEGNALAZIONI_CAMBIATE } from '../../lib/studio';
+import { eliminaFotoInLista } from '../../lib/pulizia';
 import { supabase } from '../../lib/supabase';
 
 // Le pagine dello studio escono da qui per stare nello stesso chunk (vedi App.tsx).
@@ -72,6 +73,9 @@ export default function LayoutStudio({ profilo }: { profilo: Profilo }) {
   const aperte = useAperte();
   const [aperto, setAperto] = useState(false);
   const pulsante = useRef<HTMLButtonElement>(null);
+
+  // Se non riesce non è un problema di chi sta lavorando: si riprova alla prossima apertura.
+  useEffect(() => void eliminaFotoInLista().catch(() => {}), []);
 
   // Esc chiude il pannello e rimette il focus sul pulsante, così chi usa la tastiera non si perde.
   useEffect(() => {

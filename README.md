@@ -66,7 +66,15 @@ npm test
 
 Supabase deve essere avviato. I test di integrazione parlano con il database vero, anche per verificare che un residente non legga i documenti di un'altra palazzina. Alcuni contano i dati di prova: se hai pubblicato documenti o creato nuovi codici, prima lancia `npm run reset`.
 
+## Privacy
+
+Le informative sono su http://localhost:5173/privacy (residenti) e http://localhost:4321/privacy (colleghi). Registro dei trattamenti, tempi di conservazione e cosa manca prima di usare dati veri: [docs/gdpr.md](docs/gdpr.md).
+
+Chi ha già un database locale applica la novità senza perdere i dati con `npx supabase migration up`.
+
 ## Avviso su Telegram (facoltativo)
+
+L'avviso contiene solo il numero di condomini: nome e telefono si leggono nello studio.
 
 Senza configurarlo tutto funziona: la richiesta si salva e compare in «Richieste di prova» con la nota «Avviso Telegram non arrivato».
 
