@@ -1,0 +1,64 @@
+/* Panoramica: cifre, andamento e guasti fermi da più tempo. */
+.pn { max-width: 1180px; }
+.pn p { margin: 0; }
+.pn-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.studio .pn h2 { margin: 0; }
+.pn-nota { color: var(--s-secondario); font-size: 14px; }
+
+.pn-cifre { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.studio .pn-cifra { position: relative; display: grid; align-content: space-between; gap: 20px; min-height: 160px; padding: 18px; }
+.pn-nome { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 500; color: var(--s-secondario); }
+.pn-nome svg { flex: none; margin-top: 2px; }
+.pn-nome a { color: inherit; text-decoration: none; }
+/* Il link copre tutta la scheda: bersaglio grande, ma nel Tab resta uno solo. */
+.pn-nome a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.pn-cifra:has(a:hover) { border-color: var(--primario); }
+.pn-cifra:has(a:hover) a { color: var(--primario); }
+.studio .pn-nome a:focus-visible { outline: none; }
+.pn-cifra:has(a:focus-visible) { outline: 3px solid #f4b400; outline-offset: 2px; }
+.pn-cifra strong { font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.pn-finta { background: #eceef5 !important; }
+
+.pn-colonne { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.studio .pn-grafico > .pn-nota { margin-top: 4px; }
+.pn .pn-vuoto { padding: 56px 0; color: var(--s-secondario); }
+
+.pn-barre { list-style: none; display: flex; margin: 24px 0 0; padding: 0; }
+.pn-barre li { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pn-canna {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  height: 240px; border-bottom: 1px solid var(--bordo);
+}
+.pn-canna::before { content: attr(data-quante); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pn-canna::after {
+  content: ''; width: min(calc(100% - 8px), 56px); height: calc(var(--quota) * 210px);
+  background: var(--s-grafico); border-radius: 8px 8px 0 0;
+}
+.pn-data { padding-top: 8px; text-align: center; font-size: 14px; color: var(--s-secondario); }
+.pn-data::before { content: attr(data-testo); }
+
+.pn-attesa { list-style: none; margin: 8px 0 16px; padding: 0; }
+.pn-attesa li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--s-bordo); }
+.pn-attesa li:last-child { border-bottom: 0; }
+.pn-attesa strong {
+  font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.pn-attesa span, .pn-attesa time { font-size: 14px; color: var(--s-secondario); }
+.pn-attesa + .pulsante { width: 100%; }
+.pn h2 + .pn-nota { margin-top: 8px; }
+
+@media (max-width: 1099px) {
+  .pn-cifre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pn-colonne { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .pn-azioni .pulsante { flex: 1 1 100%; }
+  .studio .pn-cifra { min-height: 132px; padding: 14px; }
+  .pn-canna { height: 190px; }
+  .pn-canna::after { height: calc(var(--quota) * 160px); }
+  /* Giorno e mese sempre su due righe: altrimenti solo alcune date andrebbero a capo. */
+  .pn-data { font-size: 13px; line-height: 1.25; word-spacing: 100vw; }
+}
+/* Con i colori forzati di Windows gli sfondi spariscono: la barra deve restare. */
+@media (forced-colors: active) { .pn-canna::after { forced-color-adjust: none; } }

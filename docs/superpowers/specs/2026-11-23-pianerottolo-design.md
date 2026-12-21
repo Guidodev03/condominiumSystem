@@ -1,207 +1,207 @@
-# Il Pianerottolo — Documento de diseño
+# Il Pianerottolo — Documento di design
 
-Fecha: 2026-11-23 · Proyecto final, Módulo 9 (Scheda 03)
+Data: 2026-11-23 · Progetto finale, Modulo 9 (Scheda 03)
 
-## 1. Intención y porqué
+## 1. Intenzione e perché
 
-Studio Marelli & Bonetti (180 condominios, unos 4.200 residentes) quiere dos cosas a la vez:
+Lo Studio Marelli & Bonetti (180 condomini, circa 4.200 residenti) vuole due cose insieme:
 
-1. **La herramienta real** que usan los residentes y los 7 empleados del estudio: documentos de la asamblea del propio edificio, avisos de avería con fotos y gestión de esos avisos por parte del estudio.
-2. **Una vitrina** para vender el método a otros administradores. Un colega tiene que ver enseguida cuánto le costaría y poder pedir la prueba gratuita, y la solicitud tiene que llegar a Marelli al momento, sea domingo por la noche o esté de pie en el stand de la feria.
+1. **Lo strumento vero** usato dai residenti e dai 7 dipendenti dello studio: documenti dell'assemblea della propria palazzina, segnalazioni di guasto con foto e gestione di queste segnalazioni da parte dello studio.
+2. **Una vetrina** per vendere il metodo ad altri amministratori. Un collega deve capire subito quanto gli costerebbe e poter chiedere la prova gratuita, e la richiesta deve arrivare a Marelli all'istante, che sia domenica sera o che sia in piedi allo stand della fiera.
 
-Las dos partes tienen **ritmos opuestos**. La vitrina cambia cada semana y la edita el propio Marelli. La app de residentes cambia una vez por trimestre y no debe moverse durante las asambleas. Toda la arquitectura sale de esta separación.
+Le due parti hanno **ritmi opposti**. La vetrina cambia ogni settimana e la modifica Marelli in persona. L'app dei residenti cambia una volta a trimestre e non deve muoversi durante le assemblee. Tutta l'architettura nasce da questa separazione.
 
-Además es el proyecto final del curso, con unas 30 horas de trabajo. Se entrega un repositorio Git con commits legibles, un README que se probará al pie de la letra en una máquina limpia, la memoria técnica y las credenciales de prueba.
+È inoltre il progetto finale del corso, con circa 30 ore di lavoro. Si consegnano un repository Git con commit leggibili, un README che verrà provato alla lettera su una macchina pulita, la relazione tecnica e le credenziali di prova.
 
-## 2. Objetivos
+## 2. Obiettivi
 
-- **R1**: el residente ve solo los verbales y presupuestos de la última asamblea de **su** edificio.
-- **R2**: el residente envía un aviso de avería en menos de un minuto, con una descripción breve y de 1 a 6 fotos, aunque la red se corte.
-- **R3**: un empleado sube un verbal o un presupuesto al edificio correspondiente.
-- **R4**: el estudio ve los avisos abiertos y cambia su estado a «presa in carico» o «chiusa», con fecha.
-- **R5**: una única página pública con unas líneas de Marelli y el precio de cada una de las tres franjas. El colega llega a **su** cifra sin leer una tabla ni hacer cuentas.
-- **R6**: formulario de prueba (nombre, estudio, número de condominios, teléfono) que avisa a Marelli al instante en el teléfono.
-- **Marelli edita** los precios y los textos de la vitrina desde el móvil, sin deploy y sin desarrollador.
+- **R1**: il residente vede solo i verbali e i preventivi dell'ultima assemblea della **sua** palazzina.
+- **R2**: il residente invia una segnalazione di guasto in meno di un minuto, con una descrizione breve e da 1 a 6 foto, anche se la rete cade.
+- **R3**: un dipendente carica un verbale o un preventivo nella palazzina corrispondente.
+- **R4**: lo studio vede le segnalazioni aperte e ne cambia lo stato in «presa in carico» o «chiusa», con la data.
+- **R5**: un'unica pagina pubblica con qualche riga di Marelli e il prezzo di ciascuna delle tre fasce. Il collega arriva alla **sua** cifra senza leggere una tabella né fare conti.
+- **R6**: modulo di prova (nome, studio, numero di condomini, telefono) che avvisa Marelli all'istante sul telefono.
+- **Marelli modifica** i prezzi e i testi della vetrina dal cellulare, senza deploy e senza sviluppatore.
 
-## 3. Fuera de alcance
+## 3. Fuori ambito
 
-Todo lo de la sección 4 de la ficha, en particular: tablón de avisos, histórico de asambleas, cuotas, ubicación de la avería, otras páginas públicas, pagos, contabilidad, votaciones, SEO, multilenguaje.
+Tutto ciò che è nella sezione 4 della scheda, in particolare: bacheca degli avvisi, storico delle assemblee, quote, posizione del guasto, altre pagine pubbliche, pagamenti, contabilità, votazioni, SEO, multilingua.
 
-Datos de demostración: **3 edificios de ejemplo** con los residentes necesarios para enseñarlos.
+Dati dimostrativi: **3 palazzine di esempio** con i residenti necessari per mostrarle.
 
-**Un solo estudio (single-tenant).** El soporte para varios estudios abonados no se construye; se declara en la sección 7.5 de la memoria como el primer límite.
+**Un solo studio (single-tenant).** Il supporto per più studi abbonati non viene costruito; nella sezione 7.5 della relazione è dichiarato come primo limite.
 
-## 4. Anti-objetivos (fallos aunque «funcione»)
+## 4. Anti-obiettivi (fallimenti anche se «funziona»)
 
-- Un documento de un edificio visible, aunque sea solo una vez, para alguien de otro edificio. Esto incluye pedirlo por id o por URL directa.
-- Una foto que se pierde **sin que el residente se entere**.
-- Que Marelli necesite a alguien para cambiar un precio.
-- Que un cambio en la vitrina toque o reinicie la app de residentes.
-- Una pantalla que una persona de 71 años no entiende sin ayuda: textos pequeños, iconos sin texto, menús escondidos.
-- Que el README pida al profesor algo que no está escrito en él.
+- Un documento di una palazzina visibile, anche una sola volta, a qualcuno di un'altra palazzina. Vale anche se lo chiede per id o tramite URL diretto.
+- Una foto che si perde **senza che il residente se ne accorga**.
+- Che Marelli abbia bisogno di qualcuno per cambiare un prezzo.
+- Che una modifica alla vetrina tocchi o riavvii l'app dei residenti.
+- Una schermata che una persona di 71 anni non capisce senza aiuto: testi piccoli, icone senza testo, menu nascosti.
+- Che il README chieda al professore qualcosa che non vi è scritto.
 
-## 5. Restricciones
+## 5. Vincoli
 
-Las restricciones V1–V8 de la ficha. Las que más pesan en el diseño:
+I vincoli V1–V8 della scheda. Quelli che pesano di più sul design:
 
-- **V1:** móvil, personas mayores, ninguna ayuda.
-- **V2:** fotos de 6–12 MB y red que va y viene.
-- **V3:** aislamiento legal entre edificios.
-- **V4:** dos ritmos de cambio.
-- **V7:** coste proporcional al número de estudios.
-- **V8:** nadie que mantenga servidores.
+- **V1:** cellulare, persone anziane, nessun aiuto.
+- **V2:** foto da 6–12 MB e rete che va e viene.
+- **V3:** isolamento legale tra le palazzine.
+- **V4:** due ritmi di cambiamento.
+- **V7:** costo proporzionale al numero di studi.
+- **V8:** nessuno che mantenga server.
 
-Restricción del curso: el proyecto tiene que arrancar en una máquina limpia siguiendo solo el README. Se acepta Docker como requisito.
+Vincolo del corso: il progetto deve avviarsi su una macchina pulita seguendo solo il README. Docker è accettato come requisito.
 
-## 6. Enfoques considerados
+## 6. Approcci considerati
 
-| Decisión | Elegido | Descartado y por qué |
+| Decisione | Scelto | Scartato e perché |
 |---|---|---|
-| Forma de la app de residentes | **PWA** | App nativa: exige instalarla desde una tienda (V1, V6), cada corrección pasa por revisión (V8) y supone dos bases de código en 30 horas. Lo que se pierde: en iOS no hay envío en segundo plano con la app cerrada. |
-| Backend | **Supabase, local con Docker** para la entrega y gestionado en producción | Servidor propio (VPS): alguien tendría que mantenerlo (V8). Supabase en la nube para la entrega: el profesor necesitaría claves que no estén en el repositorio. |
-| Framework de la PWA | **Vite + React** | Next.js: su punto fuerte (SSR para SEO) está fuera de alcance y complica la PWA. |
-| Vitrina | **Astro en modo SSR** (`@astrojs/node`) | Astro estático con fetch desde el navegador: el precio llega con retraso y Astro aporta poco. Astro estático con rebuild por webhook: 1–2 min de espera y un rebuild que puede fallar el domingo por la noche sin que nadie lo vea. |
-| Acceso de los residentes | **QR / enlace personal en carta** | SMS OTP: el salto del SMS a la app y su coste. Email y contraseña: contradice V1. |
-| Acceso del estudio | **Email + contraseña** | Son 7 personas que trabajan desde el ordenador. |
-| Aviso a Marelli | **Bot de Telegram** + guardado en la base de datos | Email: en el stand no se mira. Web Push: en iOS solo con la PWA instalada, y es frágil. |
+| Forma dell'app dei residenti | **PWA** | App nativa: va installata da uno store (V1, V6), ogni correzione passa da una revisione (V8) e comporta due codebase in 30 ore. Ciò che si perde: su iOS non c'è invio in background con l'app chiusa. |
+| Backend | **Supabase, in locale con Docker** per la consegna e gestito in produzione | Server proprio (VPS): qualcuno dovrebbe mantenerlo (V8). Supabase in cloud per la consegna: al professore servirebbero chiavi che non sono nel repository. |
+| Framework della PWA | **Vite + React** | Next.js: il suo punto di forza (SSR per la SEO) è fuori ambito e complica la PWA. |
+| Vetrina | **Astro in modalità SSR** (`@astrojs/node`) | Astro statico con fetch dal browser: il prezzo arriva in ritardo e Astro aggiunge poco. Astro statico con rebuild via webhook: 1–2 min di attesa e un rebuild che può fallire la domenica sera senza che nessuno lo veda. |
+| Accesso dei residenti | **QR / link personale per lettera** | SMS OTP: il salto dall'SMS all'app e il suo costo. Email e password: contraddice V1. |
+| Accesso dello studio | **Email + password** | Sono 7 persone che lavorano dal computer. |
+| Avviso a Marelli | **Bot Telegram** + salvataggio nel database | Email: allo stand non si guarda. Web Push: su iOS solo con la PWA installata, ed è fragile. |
 
-## 7. El diseño
+## 7. Il design
 
-### 7.1 Estructura del repositorio
+### 7.1 Struttura del repository
 
 ```
 /
 ├── apps/
-│   ├── vetrina/          Astro SSR: página pública + endpoint /api/prova
-│   └── pianerottolo/     Vite + React PWA: residentes + área del estudio
+│   ├── vetrina/          Astro SSR: pagina pubblica + endpoint /api/prova
+│   └── pianerottolo/     Vite + React PWA: residenti + area dello studio
 ├── supabase/
 │   ├── config.toml
-│   ├── migrations/       tablas, RLS, políticas de storage (V3 versionado)
-│   └── seed.sql          datos SQL de demostración
-├── scripts/seed.mjs      usuarios auth + PDF de ejemplo en storage
-├── tests/                tests de aislamiento (Vitest contra Supabase local)
+│   ├── migrations/       tabelle, RLS, policy di storage (V3 versionato)
+│   └── seed.sql          dati SQL dimostrativi
+├── scripts/seed.mjs      utenti auth + PDF di esempio nello storage
+├── tests/                test di isolamento (Vitest contro Supabase locale)
 ├── docs/
 └── README.md
 ```
 
-npm workspaces. Scripts en la raíz:
-- `npm run setup`: instala, ejecuta `supabase start`, aplica las migraciones y ejecuta el seed.
-- `npm run dev`: arranca las dos apps en paralelo.
-- `npm test`: ejecuta los tests.
+npm workspaces. Script nella radice:
+- `npm run setup`: installa, esegue `supabase start`, applica le migrazioni ed esegue il seed.
+- `npm run dev`: avvia le due app in parallelo.
+- `npm test`: esegue i test.
 
-### 7.2 Modelo de datos
+### 7.2 Modello dei dati
 
 - `palazzine(id, nome, indirizzo)`
 - `profili(user_id → auth.users, ruolo: 'residente'|'dipendente'|'titolare', nome)`
-- `residenze(user_id, palazzina_id)`: **esta es la tabla donde está escrito quién vive dónde** (pregunta 2 de la ficha). Es N:M porque alguien puede tener dos pisos.
-- `documenti(id, palazzina_id, tipo: 'verbale'|'preventivo', titolo, data_assemblea, storage_path, caricato_da, created_at)`. R1 muestra los documentos con la `data_assemblea` más reciente de ese edificio.
-- `segnalazioni(id uuid generado en el cliente, palazzina_id, autore, descrizione ≤ 280 caracteres, stato: 'aperta'|'presa_in_carico'|'chiusa', created_at, presa_in_carico_at, chiusa_at)`
-- `segnalazione_foto(id uuid generado en el cliente, segnalazione_id, storage_path, created_at)`
-- `pagina_pubblica`: una sola fila con `testo`, `prezzo_fino_50`, `prezzo_51_150`, `prezzo_oltre_150`, `updated_at`, `updated_by`.
+- `residenze(user_id, palazzina_id)`: **questa è la tabella dove è scritto chi abita dove** (domanda 2 della scheda). È N:M perché qualcuno può avere due appartamenti.
+- `documenti(id, palazzina_id, tipo: 'verbale'|'preventivo', titolo, data_assemblea, storage_path, caricato_da, created_at)`. R1 mostra i documenti con la `data_assemblea` più recente di quella palazzina.
+- `segnalazioni(id uuid generato nel client, palazzina_id, autore, descrizione ≤ 280 caratteri, stato: 'aperta'|'presa_in_carico'|'chiusa', created_at, presa_in_carico_at, chiusa_at)`
+- `segnalazione_foto(id uuid generato nel client, segnalazione_id, storage_path, created_at)`
+- `pagina_pubblica`: una sola riga con `testo`, `prezzo_fino_50`, `prezzo_51_150`, `prezzo_oltre_150`, `updated_at`, `updated_by`.
 - `richieste_prova(id, nome, studio, n_condomini, telefono, created_at, notificata_at, errore_notifica)`
 
-### 7.3 Seguridad y aislamiento (V3)
+### 7.3 Sicurezza e isolamento (V3)
 
-- **Quién verifica:** Postgres, en cada consulta, mediante RLS. Esto vale para la PWA y para cualquier llamada directa a la API. La interfaz no filtra nada que la base de datos no filtre ya.
-- **Funciones auxiliares** `es_staff()` y `palazzine_mie()`, ambas `security definer`. Política sobre `documenti`, solo SELECT: `palazzina_id in (select palazzine_mie()) or es_staff()`. Solo el staff puede escribir.
-- **Storage:** bucket privado `documenti` con rutas `{palazzina_id}/{doc_id}.pdf`. La política de storage comprueba el primer segmento de la ruta contra `palazzine_mie()`. La PWA abre los PDF con signed URLs de 60 segundos.
-- **Fotos:** bucket privado `foto` con rutas `{palazzina_id}/{segnalazione_id}/{foto_id}.jpg`. El residente solo puede INSERT en sus propios edificios. Lectura: el staff y el propio autor.
-- **`segnalazioni`:** el residente solo puede INSERT con `palazzina_id` en `palazzine_mie()` y `autore = auth.uid()`, y solo ve las suyas. Solo el staff cambia el estado.
-- **`pagina_pubblica`:** SELECT público (anon). UPDATE solo para `titolare`.
-- **`richieste_prova`:** ninguna política para anon. Solo escribe el endpoint de Astro con la service role, que vive en el servidor.
-- **Prueba** (pregunta 2 de la ficha), con tests de Vitest contra el Supabase local y dos clientes autenticados (residente A del edificio 1 y residente B del edificio 2). El residente A:
-  - lista `documenti` y solo obtiene los del edificio 1;
-  - hace SELECT por id de un documento del edificio 2 y obtiene un resultado vacío;
-  - pide `download` o `createSignedUrl` de una ruta del edificio 2 y obtiene un error;
-  - hace INSERT de un aviso con `palazzina_id = 2` y obtiene un error;
-  - lee `richieste_prova` como anon y obtiene un resultado vacío.
+- **Chi verifica:** Postgres, a ogni query, tramite RLS. Vale per la PWA e per qualsiasi chiamata diretta all'API. L'interfaccia non filtra nulla che il database non filtri già.
+- **Funzioni ausiliarie** `es_staff()` e `palazzine_mie()`, entrambe `security definer`. Policy su `documenti`, solo SELECT: `palazzina_id in (select palazzine_mie()) or es_staff()`. Solo lo staff può scrivere.
+- **Storage:** bucket privato `documenti` con percorsi `{palazzina_id}/{doc_id}.pdf`. La policy di storage confronta il primo segmento del percorso con `palazzine_mie()`. La PWA apre i PDF con signed URL da 60 secondi.
+- **Foto:** bucket privato `foto` con percorsi `{palazzina_id}/{segnalazione_id}/{foto_id}.jpg`. Il residente può solo fare INSERT nelle proprie palazzine. Lettura: lo staff e l'autore stesso.
+- **`segnalazioni`:** il residente può solo fare INSERT con `palazzina_id` in `palazzine_mie()` e `autore = auth.uid()`, e vede solo le proprie. Solo lo staff cambia lo stato.
+- **`pagina_pubblica`:** SELECT pubblico (anon). UPDATE solo per `titolare`.
+- **`richieste_prova`:** nessuna policy per anon. Scrive solo l'endpoint di Astro con la service role, che vive sul server.
+- **Prova** (domanda 2 della scheda), con test Vitest contro il Supabase locale e due client autenticati (residente A della palazzina 1 e residente B della palazzina 2). Il residente A:
+  - elenca `documenti` e ottiene solo quelli della palazzina 1;
+  - fa SELECT per id di un documento della palazzina 2 e ottiene un risultato vuoto;
+  - chiede `download` o `createSignedUrl` di un percorso della palazzina 2 e ottiene un errore;
+  - fa INSERT di una segnalazione con `palazzina_id = 2` e ottiene un errore;
+  - legge `richieste_prova` come anon e ottiene un risultato vuoto.
 
-### 7.4 Acceso de los residentes con QR
+### 7.4 Accesso dei residenti con QR
 
-- Cada residente es un usuario de Supabase Auth con un email sintético (`r-<id>@residenti.pianerottolo.local`) y como contraseña un **secreto aleatorio largo** (≥ 32 caracteres).
-- El QR de la carta lleva a `https://<app>/entra#c=<id>.<segreto>`. Se usa el fragmento `#` para que el secreto no acabe en los logs del servidor. La PWA hace `signInWithPassword` y luego limpia la URL.
-- La sesión es persistente (refresh token), así que **el residente escanea una sola vez**.
-- **Revocar** significa que el estudio genera un secreto nuevo, lo que invalida el anterior, e imprime una carta nueva. Desde el área del estudio, botón «Rigenera codice» con la carta en PDF/QR: ver §7.10.
-- El personal del estudio entra con email y contraseña normales.
+- Ogni residente è un utente di Supabase Auth con un'email sintetica (`r-<id>@residenti.pianerottolo.local`) e come password un **segreto casuale lungo** (≥ 32 caratteri).
+- Il QR della lettera porta a `https://<app>/entra#c=<id>.<segreto>`. Si usa il frammento `#` perché il segreto non finisca nei log del server. La PWA esegue `signInWithPassword` e poi ripulisce l'URL.
+- La sessione è persistente (refresh token), quindi **il residente scansiona una sola volta**.
+- **Revocare** significa che lo studio genera un nuovo segreto, il che invalida il precedente, e stampa una nuova lettera. Dall'area dello studio, pulsante «Rigenera codice» con la lettera in PDF/QR: vedi §7.10.
+- Il personale dello studio entra con email e password normali.
 
-### 7.5 Avisos de avería sin conexión (R2, V2)
+### 7.5 Segnalazioni di guasto senza connessione (R2, V2)
 
-1. El residente escribe la descripción y elige de 1 a 6 fotos (`<input type="file" accept="image/*" capture multiple>`).
-2. **Compresión en el móvil**: lado mayor de 1600 px, JPEG con calidad de unos 0,7, lo que deja unos 300–500 KB por foto.
-3. **Primero se guarda todo en IndexedDB**: el aviso y los blobs, con UUID generados en el cliente. El aviso ya existe en el teléfono antes de cualquier llamada a la red.
-4. **Bucle de sincronización**:
-   1. upsert del aviso;
-   2. para cada foto: subida a storage (si el archivo ya existe, se da por hecho) y luego upsert de la fila en `segnalazione_foto`.
+1. Il residente scrive la descrizione e sceglie da 1 a 6 foto (`<input type="file" accept="image/*" capture multiple>`).
+2. **Compressione sul cellulare**: lato maggiore di 1600 px, JPEG con qualità di circa 0,7, cioè circa 300–500 KB per foto.
+3. **Prima si salva tutto in IndexedDB**: la segnalazione e i blob, con UUID generati nel client. La segnalazione esiste già sul telefono prima di qualsiasi chiamata di rete.
+4. **Ciclo di sincronizzazione**:
+   1. upsert della segnalazione;
+   2. per ogni foto: upload nello storage (se il file esiste già, si considera fatto) e poi upsert della riga in `segnalazione_foto`.
    
-   Todo es idempotente, así que los reintentos no crean duplicados.
-5. **Cuándo se reintenta**: al abrir la app, con el evento `online` y cada 15 segundos mientras quede algo pendiente. Sin Background Sync, porque no existe en iOS.
-6. **Lo que ve el residente**: un estado claro para cada foto (✓ inviata / ⏳ in attesa di rete) y un mensaje en italiano sencillo: «Le foto partiranno da sole quando torna la rete. Puoi chiudere: riapri l'app quando sei di sopra.»
-7. **Al estudio llegan las 4 fotos**, quizá más tarde. Lo que no se ha enviado se queda en el teléfono y no se borra hasta que el servidor confirma la recepción.
+   Tutto è idempotente, quindi i nuovi tentativi non creano duplicati.
+5. **Quando si riprova**: all'apertura dell'app, con l'evento `online` e ogni 15 secondi finché resta qualcosa in sospeso. Niente Background Sync, perché su iOS non esiste.
+6. **Ciò che vede il residente**: uno stato chiaro per ogni foto (✓ inviata / ⏳ in attesa di rete) e un messaggio in italiano semplice: «Le foto partiranno da sole quando torna la rete. Puoi chiudere: riapri l'app quando sei di sopra.»
+7. **Allo studio arrivano le 4 foto**, magari più tardi. Ciò che non è stato inviato resta sul telefono e non viene cancellato finché il server non conferma la ricezione.
 
-### 7.6 PWA: pantallas y accesibilidad (V1)
+### 7.6 PWA: schermate e accessibilità (V1)
 
-- `vite-plugin-pwa`: manifest + service worker que guarda la shell de la app en caché, de modo que se abre también sin red.
-- **Residente**: una pantalla de inicio con dos botones grandes, «I documenti della mia palazzina» y «Segnala un guasto», y la lista de sus avisos con su estado.
-- **Estudio**: avisos abiertos con su estado y fechas, subida de documentos (edificio, tipo, título, fecha de asamblea, PDF) y, solo para el `titolare`, el apartado «Pagina pubblica» con un formulario pensado para el móvil (tres precios y el texto).
-- **Reglas de accesibilidad**: texto base ≥ 18–20 px, botones ≥ 48 px, contraste AA, siempre texto junto a los iconos, ningún menú hamburguesa para residentes, frases en italiano sencillo.
+- `vite-plugin-pwa`: manifest + service worker che mette in cache la shell dell'app, così si apre anche senza rete.
+- **Residente**: una schermata iniziale con due pulsanti grandi, «I documenti della mia palazzina» e «Segnala un guasto», e l'elenco delle sue segnalazioni con il loro stato.
+- **Studio**: segnalazioni aperte con stato e date, caricamento dei documenti (palazzina, tipo, titolo, data dell'assemblea, PDF) e, solo per il `titolare`, la sezione «Pagina pubblica» con un modulo pensato per il cellulare (tre prezzi e il testo).
+- **Regole di accessibilità**: testo base ≥ 18–20 px, pulsanti ≥ 48 px, contrasto AA, sempre testo accanto alle icone, nessun menu hamburger per i residenti, frasi in italiano semplice.
 
-### 7.7 Vitrina con Astro (R5, R6, V4, V6)
+### 7.7 Vetrina con Astro (R5, R6, V4, V6)
 
-- Astro en modo `output: 'server'` con el adapter de Node (`standalone`).
-- En cada petición, la página `/` lee `pagina_pubblica` con la clave anon, así que la cifra que ve el colega es siempre la última guardada.
-- **Selector de franja**: tres botones grandes («Fino a 50», «Da 51 a 150», «Oltre 150»). Al pulsar uno se muestra **un solo precio**, grande, con un poco de JS inline sin framework. Sin JS, los tres precios aparecen igualmente en una lista legible.
-- **Formulario de prueba** en la misma página, que envía un POST a `/api/prova` y funciona también sin JavaScript. El endpoint hace esto:
-  1. valida los datos (teléfono, número de condominios > 0);
-  2. guarda la solicitud con la service role;
-  3. llama a `sendMessage` de Telegram con nombre, estudio, número de condominios y el teléfono pulsable;
-  4. guarda `notificata_at` o `errore_notifica`;
-  5. responde con una página de confirmación: «Marelli ti richiama oggi».
-- **Sin token de Telegram configurado**: la solicitud se guarda igualmente, el log dice «notifica Telegram non configurata» y la solicitud aparece en el panel del estudio. El profesor puede probarlo todo sin crear un bot.
-- **Pensada para el móvil del colega en el stand**: página ligera, prácticamente sin JS y sin imágenes pesadas.
+- Astro in modalità `output: 'server'` con l'adapter di Node (`standalone`).
+- A ogni richiesta, la pagina `/` legge `pagina_pubblica` con la chiave anon, quindi la cifra che vede il collega è sempre l'ultima salvata.
+- **Selettore di fascia**: tre pulsanti grandi («Fino a 50», «Da 51 a 150», «Oltre 150»). Premendone uno si mostra **un solo prezzo**, grande, con un po' di JS inline senza framework. Senza JS, i tre prezzi compaiono comunque in un elenco leggibile.
+- **Modulo di prova** nella stessa pagina, che invia un POST a `/api/prova` e funziona anche senza JavaScript. L'endpoint fa questo:
+  1. valida i dati (telefono, numero di condomini > 0);
+  2. salva la richiesta con la service role;
+  3. chiama `sendMessage` di Telegram con nome, studio, numero di condomini e il telefono cliccabile;
+  4. salva `notificata_at` o `errore_notifica`;
+  5. risponde con una pagina di conferma: «Marelli ti richiama oggi».
+- **Senza token di Telegram configurato**: la richiesta viene salvata comunque, il log dice «notifica Telegram non configurata» e la richiesta compare nel pannello dello studio. Il professore può provare tutto senza creare un bot.
+- **Pensata per il cellulare del collega allo stand**: pagina leggera, praticamente senza JS e senza immagini pesanti.
 
-### 7.8 Datos de demostración y credenciales
+### 7.8 Dati dimostrativi e credenziali
 
-- 3 edificios con 2–3 residentes cada uno (uno de ellos en dos edificios, para probar el N:M), 2 empleados y el titular.
-- 2–3 PDF de ejemplo por edificio y algunos avisos en estados distintos.
-- Secretos **fijos** en el seed, para que el README y `CREDENZIALI.md` puedan listar las URL de acceso y las contraseñas del estudio.
-- `scripts/seed.mjs` crea los usuarios de Auth y sube los PDF, porque Storage no se puede llenar desde `seed.sql`.
+- 3 palazzine con 2–3 residenti ciascuna (uno di loro in due palazzine, per provare la relazione N:M), 2 dipendenti e il titolare.
+- 2–3 PDF di esempio per palazzina e alcune segnalazioni in stati diversi.
+- Segreti **fissi** nel seed, così che il README e `CREDENZIALI.md` possano elencare gli URL di accesso e le password dello studio.
+- `scripts/seed.mjs` crea gli utenti di Auth e carica i PDF, perché lo Storage non si può riempire da `seed.sql`.
 
-### 7.9 Calendario respecto a V5 y V6 (para la memoria)
+### 7.9 Calendario rispetto a V5 e V6 (per la relazione)
 
-- **Listo para el 12 de marzo**: la vitrina, el formulario de prueba y Telegram probados desde el móvil, un QR impreso en el stand y la demo de la PWA con los 3 edificios.
-- **La app de residentes en producción**: o se congela antes de mediados de febrero, o se lanza en junio. Nunca en las 12 semanas de asambleas.
+- **Pronto per il 12 marzo**: la vetrina, il modulo di prova e Telegram provati dal cellulare, un QR stampato allo stand e la demo della PWA con le 3 palazzine.
+- **L'app dei residenti in produzione**: o si congela prima di metà febbraio, o si lancia a giugno. Mai nelle 12 settimane di assemblee.
 
-### 7.10 Decisiones tomadas por mí (corregibles)
+### 7.10 Decisioni prese da me (correggibili)
 
-- Monorepo con npm workspaces y el CLI de Supabase como devDependency (`npx supabase`).
-- Compresión de fotos a 1600 px / JPEG 0,7.
-- Signed URLs de 60 segundos.
-- Tests de seguridad con Vitest (en lugar de pgTAP), para usar una sola herramienta.
-- La carta con QR **no** se genera como PDF: el área del estudio muestra el QR y la URL, y se imprime desde el navegador.
-- Versiones: las últimas estables de Astro, Vite, React, vite-plugin-pwa y Supabase CLI, que se comprobarán al escribir el plan.
+- Monorepo con npm workspaces e la CLI di Supabase come devDependency (`npx supabase`).
+- Compressione delle foto a 1600 px / JPEG 0,7.
+- Signed URL da 60 secondi.
+- Test di sicurezza con Vitest (invece di pgTAP), per usare un solo strumento.
+- La lettera con il QR **non** viene generata come PDF: l'area dello studio mostra il QR e l'URL, e si stampa dal browser.
+- Versioni: le ultime stabili di Astro, Vite, React, vite-plugin-pwa e Supabase CLI, da verificare al momento di scrivere il piano.
 
-## 8. Metodología de trabajo: Augmented Coding + AI Pair Programming
+## 8. Metodologia di lavoro: Augmented Coding + AI Pair Programming
 
-- **Pasos pequeños con TDD**: test en rojo → código mínimo → verde → refactor → commit. Cada commit es una unidad que se entiende por sí sola, y así la ficha recibe una historia legible.
-- **Roles de pair programming**: el estudiante es *navigator* y **no escribe código**. Decide, revisa cada diff y elige entre alternativas en las partes con decisiones de negocio (políticas RLS, lógica de reintento, selector de franja), con las opciones explicadas en lenguaje sencillo. La IA es *driver*: escribe todo el código, explica qué ha hecho y no hace commit sin el visto bueno del estudiante.
-- **Señales de alarma de la IA**, que se vigilan activamente:
-  - tests borrados, debilitados o con `skip` para conseguir el verde;
-  - funcionalidad no pedida;
-  - dependencias añadidas sin motivo;
-  - versiones o APIs inventadas.
+- **Piccoli passi con TDD**: test rosso → codice minimo → verde → refactor → commit. Ogni commit è un'unità comprensibile da sola, così la scheda riceve una storia leggibile.
+- **Ruoli del pair programming**: lo studente è *navigator* e **non scrive codice**. Decide, rivede ogni diff e sceglie tra alternative nelle parti con decisioni di business (policy RLS, logica dei nuovi tentativi, selettore di fascia), con le opzioni spiegate in linguaggio semplice. L'IA è *driver*: scrive tutto il codice, spiega che cosa ha fatto e non fa commit senza l'approvazione dello studente.
+- **Segnali d'allarme dell'IA**, sorvegliati attivamente:
+  - test cancellati, indeboliti o con `skip` per ottenere il verde;
+  - funzionalità non richieste;
+  - dipendenze aggiunte senza motivo;
+  - versioni o API inventate.
   
-  Las versiones y APIs se comprueban siempre contra la documentación oficial.
-- **Registro IA** (`docs/registro-ia.md`), que se actualiza en cada sesión. Anota:
-  - qué hizo la IA;
-  - qué se rechazó y por qué;
-  - dónde se equivocó y cómo se detectó;
-  - qué se verificó a mano.
+  Versioni e API si verificano sempre sulla documentazione ufficiale.
+- **Registro IA** (`docs/registro-ia.md`), aggiornato a ogni sessione. Annota:
+  - che cosa ha fatto l'IA;
+  - che cosa è stato rifiutato e perché;
+  - dove ha sbagliato e come è stato scoperto;
+  - che cosa è stato verificato a mano.
   
-  Es la materia prima de la sección 7.6 de la memoria.
+  È la materia prima della sezione 7.6 della relazione.
 
-## 9. Qué se deja al builder
+## 9. Che cosa si lascia al builder
 
-- Estilo visual concreto (paleta, tipografía) dentro de las reglas de §7.6.
-- Cómo se pasan las claves locales de Supabase a las apps (por ejemplo, leyéndolas de `supabase status -o env` durante el `setup`), siempre que el README siga siendo de un par de comandos.
-- Librería de IndexedDB (idb, Dexie o API nativa) y librería de compresión (canvas nativo o `browser-image-compression`).
-- Contenido de los textos de ejemplo de la vitrina, en italiano y con la voz de Marelli.
+- Stile visivo concreto (palette, tipografia) entro le regole di §7.6.
+- Come passare le chiavi locali di Supabase alle app (per esempio, leggendole da `supabase status -o env` durante il `setup`), purché il README resti di un paio di comandi.
+- Libreria per IndexedDB (idb, Dexie o API nativa) e libreria di compressione (canvas nativo o `browser-image-compression`).
+- Contenuto dei testi di esempio della vetrina, in italiano e con la voce di Marelli.

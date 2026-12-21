@@ -1,0 +1,266 @@
+/* Area studio, stile «dashboard» (riferimento: CampaignHub, v0). Vale solo dentro .studio:
+   le regole dei residenti in stili.css (testo 20 px, pulsanti enormi) restano intatte.
+   Qui si usano px ed em, non rem: rem dipende dai 20 px della radice dei residenti. */
+.studio {
+  --s-sfondo: #f6f7fc;
+  --s-laterale: #f6f7fc;
+  --s-bordo: #dfe2ec;
+  --s-testo: #171a21;
+  --s-secondario: #565d6d;
+  --s-attivo: var(--primario-chiaro);
+  --s-raggio: 10px;
+  --s-grafico: #6366f1;
+
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--s-testo);
+  background: var(--s-sfondo);
+
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'marchio utente'
+    'menu    contenuto';
+  height: 100dvh;
+}
+
+/* ---------- colonna sinistra ---------- */
+.studio-marchio,
+.studio-menu {
+  background: var(--s-laterale);
+  border-right: 1px solid var(--s-bordo);
+}
+.studio-marchio {
+  grid-area: marchio;
+  margin: 0;
+  padding: 24px 24px 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--s-testo);
+  letter-spacing: -0.01em;
+}
+.studio-marchio span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--s-secondario);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.studio-menu { grid-area: menu; padding: 8px 12px; overflow-y: auto; }
+.studio-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.studio-menu div + div { margin-top: 20px; }
+.studio-menu p { margin: 0 0 6px; padding: 0 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--s-secondario); }
+.studio-conto {
+  margin-left: auto; min-width: 26px; padding: 1px 8px; text-align: center;
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--s-testo); background: #e6e9f2; border-radius: 6px;
+}
+.studio-menu a[aria-current='page'] .studio-conto { background: #fff; }
+.studio-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--s-testo);
+  text-decoration: none;
+  font-weight: 500;
+}
+.studio-menu a:hover { background: #eceef6; }
+.studio-menu a[aria-current='page'] {
+  background: var(--s-attivo);
+  color: var(--primario);
+  font-weight: 650;
+}
+
+.studio-utente {
+  grid-area: utente;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 40px 0;
+}
+.studio-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primario);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+.studio-nome { margin-right: 12px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.studio-nome small { display: block; font-size: 13px; font-weight: 400; color: var(--s-secondario); }
+.studio-utente button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--s-testo);
+  background: #fff;
+  border: 1px solid var(--s-bordo);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ---------- contenuto ---------- */
+.studio-contenuto {
+  grid-area: contenuto;
+  max-width: none;
+  margin: 0;
+  padding: 8px 40px 40px;
+  overflow-y: auto;
+}
+.studio h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 20px; }
+.studio h1:has(+ .studio-sotto) { margin-bottom: 4px; }
+.studio .studio-sotto { margin: 0 0 16px; color: var(--s-secondario); }
+.studio h2 { font-size: 20px; font-weight: 600; }
+
+/* Scheda bianca con bordo leggero: il blocco base di ogni pagina dello studio. */
+.studio .scheda {
+  background: #fff;
+  border: 1px solid var(--s-bordo);
+  border-radius: var(--s-raggio);
+  padding: 24px;
+  box-shadow: var(--ombra);
+}
+
+/* I pulsanti dei residenti, ridimensionati per lo studio (sempre ≥ 48 px di altezza). */
+.studio .pulsante {
+  width: auto;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+.studio .pulsante.secondario { background: #fff; color: var(--s-testo); border: 1px solid #c9cedd; box-shadow: var(--ombra); }
+.studio .pulsante.secondario:hover { background: #eef1fa; }
+
+.studio a:focus-visible,
+.studio button:focus-visible {
+  outline: 3px solid #f4b400;
+  outline-offset: 2px;
+}
+
+/* Campi dei moduli. */
+.campo-studio label:not(.dc-zona) { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.campo-studio select, .campo-studio input:where(:not(.nascosto)) {
+  min-height: 48px; padding: 0 14px; font-size: 16px;
+  border: 1px solid var(--bordo); border-radius: 8px; background: #fff;
+}
+.campo-studio select:focus-visible, .campo-studio input:focus-visible { outline: 3px solid #f4b400; outline-offset: 2px; }
+/* La freccia del browser sta attaccata al bordo: ne disegniamo una con il giusto respiro. */
+.campo-studio select {
+  appearance: none; padding-right: 44px; text-overflow: ellipsis;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23171a21' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+
+/* Dialoghi. */
+.dialogo-velo { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.4); }
+.dialogo-velo.scuro { background: rgb(12 24 19 / 0.94); }
+.dialogo {
+  position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px)); padding: 28px;
+  background: #fff; border-radius: 12px;
+}
+.studio .dialogo h2 { margin: 0 0 8px; }
+.dialogo p { overflow-wrap: anywhere; }
+.dialogo-azioni { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.studio .dialogo h2:focus { outline: none; }
+@media (max-width: 767px) {
+  .dialogo-azioni .pulsante { flex: 1 1 100%; }
+}
+
+/* Pulsante hamburger e velo: esistono solo sul telefono. */
+.studio-hamburger,
+.studio-velo { display: none; }
+
+/* ---------- telefono: menu hamburger che apre un pannello laterale (drawer) ---------- */
+@media (max-width: 767px) {
+  .studio {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'hamburger marchio utente'
+      'contenuto contenuto contenuto';
+    height: auto;
+    min-height: 100dvh;
+  }
+  .studio-marchio,
+  .studio-utente,
+  .studio-hamburger {
+    border-right: none;
+    border-bottom: 1px solid var(--s-bordo);
+    background: var(--s-laterale);
+  }
+  .studio-marchio { padding: 12px 8px; font-size: 18px; align-self: stretch; display: flex; align-items: center; }
+  .studio-marchio span { display: none; }
+  .studio-utente { border-top: none; padding: 8px 12px; }
+  .studio-nome { display: none; }
+
+  .studio-hamburger {
+    grid-area: hamburger;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 12px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--s-testo);
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+  }
+
+  /* Il pannello: chiuso sta fuori dallo schermo a sinistra. `visibility: hidden` lo toglie
+     anche dal Tab e dal lettore di schermo, non solo dalla vista. */
+  .studio-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(80vw, 300px);
+    padding: 72px 12px 24px;
+    border-right: 1px solid var(--s-bordo);
+    box-shadow: 4px 0 24px rgb(0 0 0 / 0.12);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
+  }
+  .studio-menu[data-aperto='true'] {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms ease;
+  }
+
+  /* Il pulsante resta sopra il pannello: si può richiudere da dove lo si è aperto. */
+  .studio-hamburger { position: relative; z-index: 31; }
+
+  .studio-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .studio-contenuto { padding: 20px 16px 32px; overflow: visible; }
+  .studio h1 { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-menu,
+  .studio-menu[data-aperto='true'] { transition: none; }
+}

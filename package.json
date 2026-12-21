@@ -11,13 +11,17 @@
   "scripts": {
     "setup": "npx supabase start && npx supabase db reset && node scripts/env.mjs && node scripts/seed.mjs",
     "reset": "npx supabase db reset && node scripts/seed.mjs",
+    "guasti-demo": "node scripts/guasti-demo.mjs",
     "env": "node scripts/env.mjs",
     "dev": "concurrently -n pwa,vetrina -c blue,magenta \"npm run dev -w apps/pianerottolo\" \"npm run dev -w apps/vetrina\"",
     "test": "vitest run"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.119.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "concurrently": "10.0.7",
+    "fake-indexeddb": "6.2.8",
     "jsdom": "31.0.1",
     "supabase": "3.3.0",
     "vitest": "5.1.1"

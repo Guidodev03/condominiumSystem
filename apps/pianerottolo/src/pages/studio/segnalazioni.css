@@ -1,0 +1,109 @@
+/* Segnalazioni dello studio. La foto è la cosa più importante: dice a Sara chi chiamare
+   (idraulico o elettricista) prima ancora di leggere. Tutto il resto resta sobrio. */
+.sg { max-width: 1080px; }
+.studio .sg h1:focus, .studio .sg h3:focus { outline: none; }
+.studio .sg h1:focus-visible, .studio .sg h3:focus-visible { outline: 3px solid #f4b400; outline-offset: 4px; border-radius: 4px; }
+
+.sg-gruppo + .sg-gruppo { margin-top: 48px; }
+.studio .sg-gruppo h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; }
+.sg-conto { font-weight: 500; color: var(--s-secondario); font-variant-numeric: tabular-nums; }
+.sg p { margin: 0; }
+.sg-nota { color: var(--s-secondario); font-size: 15px; }
+
+.sg-lista { list-style: none; margin: 12px 0 0; padding: 0 20px; background: #fff; border: 1px solid var(--s-bordo); border-radius: var(--s-raggio); box-shadow: var(--ombra); }
+.sg-riga {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--s-bordo);
+}
+.sg-riga:last-child { border-bottom: 0; }
+
+/* Mosaico: la prima foto grande, le altre accanto. */
+.sg-foto {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 4px;
+  height: 156px;
+  grid-template-columns: 1fr;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sg-foto[data-quante='2'] { grid-template-columns: 1fr 1fr; }
+.sg-foto[data-quante='3'], .sg-foto[data-quante='4'] { grid-template-columns: 2fr 1fr; }
+.sg-foto[data-quante='3'] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.sg-foto[data-quante='4'] { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.sg-foto[data-quante='3'] li:first-child, .sg-foto[data-quante='4'] li:first-child { grid-row: 1 / -1; }
+.sg-foto li { min-width: 0; min-height: 0; }
+.sg-foto button {
+  position: relative; display: block; width: 100%; height: 100%; padding: 0;
+  border: 0; background: #e8ebf3; cursor: zoom-in; overflow: hidden;
+}
+.studio .sg-foto button:focus-visible { outline-offset: -3px; }
+.sg-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sg-altre {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; background: rgb(0 0 0 / 0.55); font-size: 16px; font-weight: 600;
+}
+.sg-rotta {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; height: 100%; padding: 4px; font: inherit; font-size: 13px; line-height: 1.3;
+  text-align: center; color: var(--s-secondario);
+}
+.sg-foto:not([data-quante='1']) li:not(:first-child) .sg-rotta { font-size: 0; gap: 0; }
+.sg .sg-senza-foto {
+  display: grid; place-items: center; height: 156px; padding: 12px;
+  border: 1px dashed var(--bordo); border-radius: 8px;
+  text-align: center; color: var(--s-secondario); font-size: 15px;
+}
+
+.sg-testo { min-width: 0; }
+.studio .sg-testo h3 { margin: 0 0 6px; font-size: 19px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; max-width: 52ch; }
+.sg-dove { font-weight: 500; }
+.sg-riga > .pulsante { min-width: 190px; }
+
+.sg-vuoto { padding: 56px 0; max-width: 46ch; }
+.studio .sg-vuoto h2 { margin: 0 0 8px; }
+
+/* Attesa: stesse misure delle righe vere, così la pagina non salta. */
+.sg-finta span { display: block; border-radius: 8px; background: #eceef5; }
+.sg-finta span:first-child { height: 156px; }
+.sg-finta span:last-child { height: 24px; width: 60%; }
+
+/* ---------- dialoghi ---------- */
+.sg-visore { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; color: #fff; }
+.sg-visore header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 24px; }
+.studio .sg-visore h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.sg-visore header p { color: #d5dae8; font-size: 15px; }
+.sg-scena { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 24px; }
+.sg-scena img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.sg-scena .sg-rotta { color: #fff; font-size: 16px; }
+.sg-visore footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 16px 24px 24px; }
+.sg-visore footer a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; color: #fff; }
+.sg-tondo {
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0;
+  color: #fff; background: rgb(255 255 255 / 0.14); border: 0; border-radius: 50%; cursor: pointer;
+}
+.sg-tondo:hover { background: rgb(255 255 255 / 0.26); }
+.sg-tondo[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+
+@media (max-width: 1099px) {
+  .sg-riga { grid-template-columns: 200px minmax(0, 1fr); }
+  .sg-riga { row-gap: 14px; }
+  .sg-riga > :first-child { grid-row: 1 / 3; }
+  .sg-testo { align-self: end; }
+  .sg-riga > .pulsante { grid-column: 2; justify-self: start; align-self: start; }
+}
+@media (max-width: 767px) {
+  .sg-riga { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 0 24px; }
+  .sg-riga > :first-child { grid-row: auto; }
+  .sg-foto, .sg .sg-senza-foto, .sg-finta span:first-child { height: 210px; }
+  .sg .sg-senza-foto { height: 88px; }
+  .sg-riga > .pulsante { grid-column: 1; justify-self: stretch; }
+  .sg-visore header, .sg-visore footer { padding-inline: 16px; }
+  .sg-scena { padding: 0; }
+}
+
+/* Filo interno: senza, una foto chiara (neve, muro, documento) si confonde con la pagina. */
+.sg-foto button::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); pointer-events: none; }

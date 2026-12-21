@@ -21,7 +21,7 @@ export default function LoginStudio() {
   return (
     <main>
       <h1>Accesso studio</h1>
-      <form onSubmit={entra}>
+      <form className="scheda" onSubmit={entra}>
         <div className="campo">
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="username" required />

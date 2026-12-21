@@ -1,0 +1,31 @@
+---
+// Informativa per chi chiede la prova (art. 13). I tempi sono gli stessi di applica_scadenze() nel database.
+import Pagina from '../layouts/Pagina.astro';
+---
+<Pagina titolo="Privacy: Il Pianerottolo" descrizione="Come lo Studio Marelli & Bonetti tratta i dati di chi chiede la prova.">
+  <main class="dentro informativa">
+    <p><a href="/">Torna ai prezzi</a></p>
+    <h1>Come trattiamo i tuoi dati</h1>
+
+    <h2>Chi li tratta</h2>
+    <p>Il titolare è lo Studio Marelli &amp; Bonetti, [indirizzo e partita IVA da completare]. Telefono <a href="tel:+390301234567">030 1234567</a>, email [da completare].</p>
+
+    <h2>Quali dati e perché</h2>
+    <p>Nome, nome dello studio, numero di condomini e telefono, scritti da te nel modulo. Li usiamo solo per richiamarti e preparare la prova che hai chiesto: è un passo prima di un eventuale contratto (art. 6.1.b del GDPR).</p>
+    <p>Sono necessari: senza, non possiamo richiamarti. Non li usiamo per pubblicità e nessuna decisione è automatica.</p>
+
+    <h2>Chi li vede</h2>
+    <p>Le persone dello studio. I dati sono conservati da Supabase, il nostro fornitore [paese dei server da completare]. Un avviso su Telegram segnala allo studio che è arrivata una richiesta: contiene solo il numero di condomini, non il tuo nome né il telefono.</p>
+
+    <h2>Per quanto tempo</h2>
+    <p>12 mesi dalla richiesta, poi si cancellano da soli.</p>
+
+    <h2>I tuoi diritti</h2>
+    <p>Puoi chiedere una copia dei dati, correggerli, cancellarli, limitarne l’uso e riceverli in un formato leggibile da un computer. Scrivi o telefona allo studio: rispondiamo entro un mese. Puoi anche fare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+
+    <h2>Cookie</h2>
+    <p>Questo sito non usa cookie e non carica contenuti da altri siti: per questo non c’è nessun avviso da accettare.</p>
+
+    <p class="nota">Aggiornata il 20 dicembre 2026.</p>
+  </main>
+</Pagina>
