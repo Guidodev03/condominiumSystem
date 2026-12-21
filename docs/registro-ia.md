@@ -317,3 +317,19 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Verificato in Chrome:** vetrina (tasti, incolla, uscita dal campo) e prezzi della pagina pubblica, senza salvare niente.
 - **Suite completa: 276/276**, `tsc` della PWA senza errori. `astro check` non gira con TypeScript 7.
 - **Da aggiornare a fine lavoro:** la relazione, in 7.5, dice ancora che residenti e palazzine nuovi si creano solo dal pannello di Supabase.
+
+## 2026-12-22 — Gestione utenti (passo 3): residenti nuovi e palazzine dall'interfaccia
+
+- **IA:** prima 9 test di componente in rosso, poi l'interfaccia. Nella pagina Residenti ci sono ora il pulsante «Nuovo residente» e, su ogni riga, «Palazzine».
+- **Rifattorizzazione:** il passo «lettera» di «Nuovo codice» (stampa, copia, avviso se si chiude senza stampare) è uscito in `Lettera.tsx` e serve anche al residente nuovo. I 5 test di «Nuovo codice» sono rimasti verdi senza toccarli.
+- **Decisioni dell'IA, da rivedere:**
+  - la palazzina scelta nel filtro della pagina è già spuntata nel dialogo: di solito si aggiunge qualcuno proprio lì;
+  - con più di 8 palazzine compare «Cerca una palazzina» (lo studio ne ha 180) e quelle già spuntate restano in vista mentre si cerca;
+  - nel nome entrano solo lettere, come nei moduli della vetrina;
+  - se la rete cade dopo «Aggiungi», il residente potrebbe essere stato creato lo stesso: il messaggio chiede di cercarlo nell'elenco prima di riprovare, per non crearlo due volte;
+  - nella lettera di un residente nuovo non c'è la frase «Le lettere precedenti non funzionano più»;
+  - per le palazzine si manda l'elenco completo: riprovare dopo una risposta persa non fa danni.
+- **Test di integrazione rossi a metà lavoro, non per questa modifica:** alle 23:49 qualcuno, dal browser, aveva creato un nuovo codice per Maria Rossi (si vede nei log di Kong). Il segreto dei dati demo non valeva più e 16 test che entrano come ROSSI01 fallivano. L'IA ha rimesso il segreto di `CREDENZIALI.md` con la service role, come fanno i test per FERRARI01.
+- **Verificato in Chrome**, da titolare: errori del modulo vuoto, una cifra nel nome rifiutata, residente creato con la lettera (codice NERI01), avviso alla chiusura senza stampa, focus di nuovo su «Nuovo residente», palazzine cambiate con l'avviso e la riga aggiornata. A 375 px (in un iframe, perché la finestra non si stringeva sotto i 500 px) i tre pulsanti della riga stanno su una linea e il dialogo entra nello schermo. Il residente di prova è stato tolto.
+- **Suite completa: 289/289**, `tsc` della PWA senza errori.
+- **Da verificare a mano dall'utente:** il flusso su un telefono vero, compresa la stampa della lettera.

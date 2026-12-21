@@ -7,6 +7,7 @@ const dati = {
   nome: 'Maria <b>Rossi</b>',
   codice: 'ROSSI01',
   palazzine: ['Condominio Via Milano 12'],
+  idPalazzine: ['milano'],
   segnalazioni: [
     {
       descrizione: 'Perdita & <script>alert(1)</script>',

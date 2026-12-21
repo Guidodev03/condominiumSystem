@@ -14,7 +14,7 @@ vi.mock('../../lib/datiResidente', () => ({
 
 import DatiResidente from './DatiResidente';
 
-const maria = { user_id: 'u1', nome: 'Maria Rossi', codice: 'ROSSI01', palazzine: ['Condominio Via Milano 12'] };
+const maria = { user_id: 'u1', nome: 'Maria Rossi', codice: 'ROSSI01', palazzine: ['Condominio Via Milano 12'], idPalazzine: ['milano'] };
 const onFine = vi.fn();
 const mostra = (titolare: boolean) =>
   render(<DatiResidente residente={maria} titolare={titolare} onFine={onFine} onCloseAutoFocus={() => {}} />);

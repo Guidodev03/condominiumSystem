@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Copy, Printer } from 'lucide-react';
-import QRCode from 'qrcode';
-import { toast } from 'sonner';
+import { UserPlus } from 'lucide-react';
 import type { Palazzina } from '../../lib/documenti';
-import { cercaResidenti, rigeneraCodice, urlAccesso, type ResidenteStudio } from '../../lib/residenti';
+import { cercaResidenti, rigeneraCodice, type ResidenteStudio } from '../../lib/residenti';
 import { caricaPalazzineMie } from '../../lib/segnalazioni';
 import DatiResidente from './DatiResidente';
+import { LetteraPronta, preparaLettera, useAvvisoStampa } from './Lettera';
+import NuovoResidente from './NuovoResidente';
+import PalazzineResidente from './PalazzineResidente';
 import './residenti.css';
 
 const PAUSA_RICERCA = 250;
@@ -23,13 +23,23 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
   const [errore, setErrore] = useState(false);
   const [scelto, setScelto] = useState<ResidenteStudio | null>(null);
   const [dati, setDati] = useState<ResidenteStudio | null>(null);
+  const [traslocato, setTraslocato] = useState<ResidenteStudio | null>(null);
+  const [nuovo, setNuovo] = useState(false);
   const origine = useRef<HTMLElement | null>(null);
   const giro = useRef(0);
 
-  useEffect(() => {
-    // Senza elenco si può comunque cercare per nome: nessun errore da mostrare.
-    caricaPalazzineMie().then(setPalazzine, () => {});
-  }, []);
+  // Senza elenco si può comunque cercare per nome: l'errore lo mostrano solo i dialoghi che ne hanno bisogno.
+  const caricaPalazzine = useCallback(() => void caricaPalazzineMie().then(setPalazzine, () => {}), []);
+  useEffect(caricaPalazzine, [caricaPalazzine]);
+
+  /** Il dialogo si chiude e il focus torna al pulsante che l'aveva aperto. */
+  const ricordaOrigine = () => {
+    origine.current = document.activeElement as HTMLElement | null;
+  };
+  const tornaAllOrigine = (e: Event) => {
+    e.preventDefault();
+    origine.current?.focus();
+  };
 
   const cerca = useCallback(async () => {
     const mio = ++giro.current; // vale solo la risposta dell'ultima ricerca
@@ -50,7 +60,19 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
 
   return (
     <div className="rs">
-      <h1>Residenti</h1>
+      <div className="rs-testa">
+        <h1>Residenti</h1>
+        <button
+          type="button"
+          className="pulsante"
+          onClick={() => {
+            ricordaOrigine();
+            setNuovo(true);
+          }}
+        >
+          <UserPlus aria-hidden="true" size={18} /> Nuovo residente
+        </button>
+      </div>
 
       <div className="rs-filtri" role="search">
         <div className="campo-studio">
@@ -98,28 +120,41 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
                   <span className="rs-nota">{elenco.format(r.palazzine)}</span>
                 </div>
                 <span className="rs-codice">{r.codice}</span>
-                <button
-                  type="button"
-                  className="pulsante secondario"
-                  aria-label={`Dati di ${r.nome}`}
-                  onClick={() => {
-                    origine.current = document.activeElement as HTMLElement | null;
-                    setDati(r);
-                  }}
-                >
-                  Dati
-                </button>
-                <button
-                  type="button"
-                  className="pulsante secondario"
-                  aria-label={`Nuovo codice per ${r.nome}`}
-                  onClick={() => {
-                    origine.current = document.activeElement as HTMLElement | null;
-                    setScelto(r);
-                  }}
-                >
-                  Nuovo codice
-                </button>
+                <div className="rs-azioni-riga">
+                  <button
+                    type="button"
+                    className="pulsante secondario"
+                    aria-label={`Dati di ${r.nome}`}
+                    onClick={() => {
+                      ricordaOrigine();
+                      setDati(r);
+                    }}
+                  >
+                    Dati
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante secondario"
+                    aria-label={`Palazzine di ${r.nome}`}
+                    onClick={() => {
+                      ricordaOrigine();
+                      setTraslocato(r);
+                    }}
+                  >
+                    Palazzine
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante secondario"
+                    aria-label={`Nuovo codice per ${r.nome}`}
+                    onClick={() => {
+                      ricordaOrigine();
+                      setScelto(r);
+                    }}
+                  >
+                    Nuovo codice
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -136,22 +171,36 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
             origine.current = document.getElementById('rs-cerca'); // la riga sta per sparire
             cerca();
           }}
-          onCloseAutoFocus={(e) => {
-            e.preventDefault();
-            origine.current?.focus();
-          }}
+          onCloseAutoFocus={tornaAllOrigine}
         />
       )}
 
-      {scelto && (
-        <NuovoCodice
-          key={scelto.user_id}
-          residente={scelto}
-          onFine={() => setScelto(null)}
-          onCloseAutoFocus={(e) => {
-            e.preventDefault();
-            origine.current?.focus();
+      {scelto && <NuovoCodice key={scelto.user_id} residente={scelto} onFine={() => setScelto(null)} onCloseAutoFocus={tornaAllOrigine} />}
+
+      {traslocato && (
+        <PalazzineResidente
+          key={traslocato.user_id}
+          residente={traslocato}
+          palazzine={palazzine}
+          onRicaricaPalazzine={caricaPalazzine}
+          onFine={(salvato) => {
+            setTraslocato(null);
+            if (salvato) cerca(); // la riga mostra le palazzine nuove
           }}
+          onCloseAutoFocus={tornaAllOrigine}
+        />
+      )}
+
+      {nuovo && (
+        <NuovoResidente
+          palazzine={palazzine}
+          preselezionata={palazzina}
+          onRicaricaPalazzine={caricaPalazzine}
+          onFine={(creato) => {
+            setNuovo(false);
+            if (creato) cerca();
+          }}
+          onCloseAutoFocus={tornaAllOrigine}
         />
       )}
     </div>
@@ -163,8 +212,7 @@ type Fase = { nome: 'conferma' | 'in-corso' | 'errore' } | { nome: 'lettera'; ur
 /** Due passi nello stesso dialogo: prima la conseguenza, poi la lettera da stampare. */
 function NuovoCodice({ residente, onFine, onCloseAutoFocus }: { residente: ResidenteStudio; onFine: () => void; onCloseAutoFocus: (e: Event) => void }) {
   const [fase, setFase] = useState<Fase>({ nome: 'conferma' });
-  const [stampata, setStampata] = useState(false);
-  const [avvisato, setAvvisato] = useState(false);
+  const avviso = useAvvisoStampa();
   const titolo = useRef<HTMLHeadingElement>(null);
 
   // Il pulsante premuto sparisce: il focus passa al titolo, che dice cosa è successo.
@@ -176,10 +224,7 @@ function NuovoCodice({ residente, onFine, onCloseAutoFocus }: { residente: Resid
     setFase({ nome: 'in-corso' });
     try {
       const segreto = await rigeneraCodice(residente.user_id);
-      const url = urlAccesso(window.location.origin, residente.codice, segreto);
-      // SVG: in stampa resta nitido a qualunque grandezza.
-      const svg = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 4 });
-      setFase({ nome: 'lettera', url, qr: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}` });
+      setFase({ nome: 'lettera', ...(await preparaLettera(residente.codice, segreto)) });
     } catch {
       setFase({ nome: 'errore' });
     }
@@ -187,56 +232,25 @@ function NuovoCodice({ residente, onFine, onCloseAutoFocus }: { residente: Resid
 
   function chiudi() {
     if (fase.nome === 'in-corso') return; // chiudere adesso vorrebbe dire perdere il codice appena creato
-    if (fase.nome === 'lettera' && !stampata && !avvisato) return setAvvisato(true);
+    if (fase.nome === 'lettera' && !avviso.puoChiudere()) return;
     onFine();
   }
-
-  async function copia(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setStampata(true); // il codice è al sicuro: non serve più l'avviso
-      setAvvisato(false);
-      toast.success('Link copiato');
-    } catch {
-      toast.error('Il browser non permette di copiare. Stampa la lettera.');
-    }
-  }
-
-  const lettera = fase.nome === 'lettera' ? <Lettera residente={residente} qr={fase.qr} /> : null;
 
   return (
     <Dialog.Root open onOpenChange={(aperto) => !aperto && chiudi()}>
       <Dialog.Overlay className="dialogo-velo" />
-      <Dialog.Content className={`dialogo ${lettera ? 'rs-dialogo-lettera' : ''}`} onCloseAutoFocus={onCloseAutoFocus} aria-busy={fase.nome === 'in-corso'}>
+      <Dialog.Content className={`dialogo ${fase.nome === 'lettera' ? 'rs-dialogo-lettera' : ''}`} onCloseAutoFocus={onCloseAutoFocus} aria-busy={fase.nome === 'in-corso'}>
         {fase.nome === 'lettera' ? (
-          <>
-            <div className="rs-foglio">{lettera}</div>
-            <div className="rs-azioni">
-              <Dialog.Title ref={titolo} tabIndex={-1}>La lettera per {residente.nome} è pronta</Dialog.Title>
-              <Dialog.Description>Stampala adesso: per sicurezza il codice non si può rivedere dopo aver chiuso.</Dialog.Description>
-              <button
-                type="button"
-                className="pulsante"
-                onClick={() => {
-                  window.print();
-                  setStampata(true);
-                  setAvvisato(false);
-                }}
-              >
-                <Printer aria-hidden="true" size={18} /> Stampa lettera
-              </button>
-              <button type="button" className="pulsante secondario" onClick={() => copia(fase.url)}>
-                <Copy aria-hidden="true" size={18} /> Copia il link
-              </button>
-              {avvisato && (
-                <p className="avviso errore" role="alert">
-                  Non hai ancora stampato. Se chiudi, {residente.nome} resta senza accesso finché non crei un altro codice.
-                </p>
-              )}
-              <button type="button" className="rs-chiudi" onClick={chiudi}>{avvisato ? 'Chiudi senza stampare' : 'Chiudi'}</button>
-            </div>
-            {createPortal(<div className="lettera-stampa">{lettera}</div>, document.body)}
-          </>
+          <LetteraPronta
+            residente={residente}
+            url={fase.url}
+            qr={fase.qr}
+            titolo={`La lettera per ${residente.nome} è pronta`}
+            titoloRef={titolo}
+            avvisato={avviso.avvisato}
+            onSalvata={avviso.segnaSalvata}
+            onChiudi={chiudi}
+          />
         ) : (
           <>
             <Dialog.Title ref={titolo} tabIndex={-1}>Nuovo codice per {residente.nome}?</Dialog.Title>
@@ -258,27 +272,5 @@ function NuovoCodice({ residente, onFine, onCloseAutoFocus }: { residente: Resid
         )}
       </Dialog.Content>
     </Dialog.Root>
-  );
-}
-
-/** La lettera vera, uguale sullo schermo e su carta. La legge un residente, magari anziano: testo grande e voi. */
-function Lettera({ residente, qr }: { residente: ResidenteStudio; qr: string }) {
-  return (
-    <article className="lettera">
-      <p className="lettera-marchio">Il Pianerottolo</p>
-      <p>{residente.nome}<br />{elenco.format(residente.palazzine)}</p>
-      <h3>La vostra chiave per entrare</h3>
-      <p>Con il telefono potete leggere i documenti della palazzina e segnalare un guasto con una foto.</p>
-      <div className="lettera-centro">
-        <img src={qr} alt={`Codice QR di ${residente.nome}`} />
-        <ol>
-          <li>Aprite la fotocamera del telefono.</li>
-          <li>Inquadrate il codice quadrato.</li>
-          <li>Toccate il link che compare.</li>
-        </ol>
-      </div>
-      <p><strong>Conservate questa lettera e non datela ad altri:</strong> chi ha il codice può entrare al vostro posto. Le lettere precedenti non funzionano più.</p>
-      <p className="lettera-piede">Serve aiuto? Telefonate allo studio: 030 1234567.<br />Codice residente: {residente.codice}</p>
-    </article>
   );
 }

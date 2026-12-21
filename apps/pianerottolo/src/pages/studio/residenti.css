@@ -1,18 +1,49 @@
 /* Residenti: un elenco fitto da scorrere in fretta. La cosa curata è la lettera. */
 .rs { max-width: 960px; }
 .rs p { margin: 0; }
+.rs-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.studio .rs-testa h1 { margin: 0; }
 .rs-filtri { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 20px; }
 .rs-nota { color: var(--s-secondario); font-size: 15px; }
 
 .rs-lista { list-style: none; margin: 8px 0 0; padding: 0 20px; background: #fff; border: 1px solid var(--s-bordo); border-radius: var(--s-raggio); box-shadow: var(--ombra); }
 .rs-lista:empty { display: none; }
 .rs-lista li {
-  display: grid; grid-template-columns: minmax(0, 1fr) 130px auto auto; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; align-items: center; gap: 8px;
   padding: 12px 0; border-bottom: 1px solid var(--s-bordo);
 }
 .rs-lista li:last-child { border-bottom: 0; }
 .rs-lista strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .rs-codice { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.rs-azioni-riga { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Nuovo residente e palazzine: un modulo corto dentro il dialogo. */
+.studio .dialogo.rs-dialogo-modulo { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.rs-modulo { display: grid; gap: 20px; min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.rs-modulo .campo-studio input { width: 100%; }
+.rs-modulo .campo-studio input[aria-invalid='true'] { border: 2px solid var(--errore); }
+.rs-modulo .rs-nota { margin-top: 6px; }
+.rs .rs-filtro, .dialogo .rs-filtro { margin-top: 6px; color: var(--s-secondario); font-size: 15px; }
+.dialogo .rs-filtro:empty { margin: 0; }
+.dialogo .rs-errore { margin-top: 6px; color: var(--errore); font-size: 15px; font-weight: 500; }
+
+.rs-palazzine { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rs-palazzine legend { margin: 0 0 6px; padding: 0; font-size: 15px; font-weight: 600; }
+.rs-palazzine-cerca { margin-bottom: 10px; }
+.rs-palazzine-cerca label { font-weight: 500 !important; }
+/* Con 180 palazzine l'elenco scorre dentro il dialogo, non lo allunga. */
+.rs-palazzine-elenco {
+  display: grid; gap: 6px; max-height: 264px; overflow-y: auto; margin: 0; padding: 2px; list-style: none;
+}
+.rs-palazzine-elenco label {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; padding: 0 14px;
+  border: 1px solid var(--bordo); border-radius: 8px; font-weight: 500; cursor: pointer;
+}
+.rs-palazzine-elenco label:has(:checked) { border-color: var(--primario); background: var(--primario-chiaro); color: var(--primario); }
+.rs-palazzine-elenco label:has(:focus-visible) { outline: 3px solid #f4b400; outline-offset: -1px; }
+.rs-palazzine-elenco[data-errore] label { border-color: var(--errore); }
+.rs-palazzine-elenco input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primario); outline: none; }
+.rs-palazzine .avviso { display: grid; gap: 12px; justify-items: start; margin: 0; }
 
 .rs-dati { display: grid; gap: 12px; margin-top: 20px; }
 .studio .pulsante.pericolo { color: #fff; background: var(--errore); border-color: var(--errore); }
@@ -61,8 +92,8 @@
 }
 @media (max-width: 767px) {
   .rs-filtri { grid-template-columns: minmax(0, 1fr); }
-  .rs-lista li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
-  .rs-lista li > div, .rs-codice { grid-column: 1 / -1; }
+  .rs-lista li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .rs-azioni-riga .pulsante { flex: 1 1 auto; padding: 0 10px; }
 }
 @media (max-width: 480px) {
   .rs-foglio .lettera-centro { grid-template-columns: minmax(0, 1fr); }
