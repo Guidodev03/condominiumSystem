@@ -333,3 +333,16 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Verificato in Chrome**, da titolare: errori del modulo vuoto, una cifra nel nome rifiutata, residente creato con la lettera (codice NERI01), avviso alla chiusura senza stampa, focus di nuovo su «Nuovo residente», palazzine cambiate con l'avviso e la riga aggiornata. A 375 px (in un iframe, perché la finestra non si stringeva sotto i 500 px) i tre pulsanti della riga stanno su una linea e il dialogo entra nello schermo. Il residente di prova è stato tolto.
 - **Suite completa: 289/289**, `tsc` della PWA senza errori.
 - **Da verificare a mano dall'utente:** il flusso su un telefono vero, compresa la stampa della lettera.
+
+## 2026-12-22 — Gestione utenti (passo 4): dipendenti nel database ed email di invito
+
+- **IA:** prima 7 test di integrazione in rosso, poi la migrazione `20261222000001_dipendenti.sql` con tre funzioni, tutte solo per il titolare:
+  - `crea_dipendente`: nome ed email; la password iniziale è casuale e non la conosce nessuno;
+  - `elenco_staff`: le persone dello studio con l'email (sta in `auth.users`, che il browser non legge) e l'ultimo accesso; vuoto vuol dire «invito in attesa»;
+  - `rimuovi_dipendente`: solo dipendenti, quindi il titolare non può togliere sé stesso né un residente.
+- **Email di invito:** è l'email «recupero password» di Auth, con un modello in italiano (`supabase/templates/imposta-password.html`): «Scegli la tua password», un pulsante, quanto vale il link e cosa fare se non la si aspettava. La stessa email servirà a chi dimentica la password.
+- **`config.toml`:** limite di 30 email l'ora invece di 2; tra gli indirizzi di ritorno ammessi, le pagine della PWA. Per caricarlo Supabase è stato riavviato (`stop` / `start`); i dati sono rimasti.
+- **Il test più importante:** fa quello che farà il dipendente. Il titolare lo aggiunge, l'email arriva in Mailpit, il test apre il link, sceglie una password ed entra. Così si vede che Auth accetta senza problemi un utente creato da SQL.
+- **Limite noto, da rivedere:** «invito in attesa» si basa sull'ultimo accesso. Chi apre il link entra, quindi risulta attivo anche se poi non sceglie la password.
+- **Verificato:** l'email aperta in Mailpit (Chrome); il messaggio di prova è stato cancellato. I test tolgono i dipendenti e le email che creano.
+- **Suite completa: 296/296.**

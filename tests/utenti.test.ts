@@ -5,11 +5,21 @@ import { DOCUMENTI, PALAZZINE, emailResidente } from '../scripts/dati-demo.mjs';
 import { clienteAnon, clienteResidente, clienteServizio, clienteStaff } from './helpers';
 
 const SARA = 'sara@studio-marelli.test';
+const GIANCARLO = 'giancarlo@studio-marelli.test';
 const servizio = clienteServizio();
 const creati: string[] = [];
+const emailInviate: string[] = [];
+
+// Mailpit: la casella finta di Supabase locale (config.toml, [inbucket]). Qui arrivano le email di Auth.
+const MAILPIT = 'http://127.0.0.1:54324/api/v1';
 
 afterAll(async () => {
   for (const id of creati) await servizio.auth.admin.deleteUser(id);
+  for (const email of emailInviate) {
+    const { messages } = await (await fetch(`${MAILPIT}/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+    const IDs = messages.map((m: { ID: string }) => m.ID);
+    if (IDs.length) await fetch(`${MAILPIT}/messages`, { method: 'DELETE', body: JSON.stringify({ IDs }) });
+  }
 });
 
 /** Un cognome che non esiste ancora, così il numero atteso è sempre 01. Solo lettere A–Z. */
@@ -113,5 +123,106 @@ describe('imposta_palazzine', () => {
       expect(error?.code).toBe('42501');
     }
     expect(await palazzineDi(r!.user_id)).toEqual(new Set([PALAZZINE.milano.id]));
+  });
+});
+
+describe('dipendenti', () => {
+  const emailNuova = () => `prova-${cognomeNuovo().toLowerCase()}@studio-marelli.test`;
+
+  async function creaDipendente(nome: string, email: string) {
+    const giancarlo = await clienteStaff(GIANCARLO);
+    const risposta = await giancarlo.rpc('crea_dipendente', { p_nome: nome, p_email: email });
+    if (risposta.data) creati.push(risposta.data as string);
+    return risposta;
+  }
+
+  /** L'ultima email arrivata a quell'indirizzo; Auth la manda subito, ma non nello stesso istante. */
+  async function emailPer(indirizzo: string): Promise<{ Subject: string; Text: string }> {
+    emailInviate.push(indirizzo);
+    for (let i = 0; i < 30; i++) {
+      const { messages } = await (await fetch(`${MAILPIT}/search?query=${encodeURIComponent(`to:"${indirizzo}"`)}`)).json();
+      if (messages.length) return (await fetch(`${MAILPIT}/message/${messages[0].ID}`)).json();
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    throw new Error(`nessuna email per ${indirizzo}`);
+  }
+
+  test('il titolare aggiunge un dipendente: nell’elenco c’è, con l’invito in attesa', async () => {
+    const email = emailNuova();
+    const { data: id, error } = await creaDipendente('Prova Dipendente', email);
+    expect(error).toBeNull();
+    const giancarlo = await clienteStaff(GIANCARLO);
+    const { data: elenco } = await giancarlo.rpc('elenco_staff');
+    expect(elenco).toContainEqual({ user_id: id, nome: 'Prova Dipendente', ruolo: 'dipendente', email, ultimo_accesso: null });
+  });
+
+  test('gli arriva l’email per scegliere la password, e con quella entra', async () => {
+    const email = emailNuova();
+    await creaDipendente('Prova Invito', email);
+    const invio = await clienteAnon().auth.resetPasswordForEmail(email, { redirectTo: 'http://localhost:5173/studio/password' });
+    expect(invio.error).toBeNull();
+
+    const arrivata = await emailPer(email);
+    expect(arrivata.Subject).toBe('Imposta la tua password del Pianerottolo');
+    const link = arrivata.Text.match(/http\S+\/auth\/v1\/verify\S+/)?.[0];
+    expect(link).toMatch(/type=recovery/);
+    expect(decodeURIComponent(link!)).toContain('redirect_to=http://localhost:5173/studio/password');
+
+    // Quello che fa il browser aprendo il link: Auth risponde con un redirect che porta l'accesso dopo «#».
+    const risposta = await fetch(link!, { redirect: 'manual' });
+    const frammento = new URLSearchParams(new URL(risposta.headers.get('location')!).hash.slice(1));
+    const dipendente = clienteAnon();
+    await dipendente.auth.setSession({ access_token: frammento.get('access_token')!, refresh_token: frammento.get('refresh_token')! });
+    expect((await dipendente.auth.updateUser({ password: 'Una-password-lunga-2026' })).error).toBeNull();
+
+    const accesso = await clienteAnon().auth.signInWithPassword({ email, password: 'Una-password-lunga-2026' });
+    expect(accesso.error).toBeNull();
+  }, 15_000); // aspetta l'email in Mailpit
+
+  test('un dipendente, un residente e chi non è entrato non possono aggiungerne', async () => {
+    const email = emailNuova();
+    for (const c of [await clienteStaff(SARA), await clienteResidente('ROSSI01'), clienteAnon()]) {
+      const { error } = await c.rpc('crea_dipendente', { p_nome: 'Abusivo', p_email: email });
+      expect(error?.code).toBe('42501');
+    }
+    expect((await servizio.from('profili').select('user_id').eq('nome', 'Abusivo')).data).toEqual([]);
+  });
+
+  test('email già usata, email sbagliata o nome vuoto: errore', async () => {
+    expect((await creaDipendente('Doppione', SARA.toUpperCase())).error?.code).toBe('23505');
+    expect((await creaDipendente('Senza chiocciola', 'non-una-email')).error?.code).toBe('22023');
+    expect((await creaDipendente('  ', emailNuova())).error?.code).toBe('22023');
+  });
+
+  test('solo il titolare legge l’elenco con le email', async () => {
+    for (const c of [await clienteStaff(SARA), await clienteResidente('ROSSI01')]) {
+      expect((await c.rpc('elenco_staff')).error?.code).toBe('42501');
+    }
+  });
+
+  test('il titolare toglie un dipendente: non entra più e sparisce dall’elenco', async () => {
+    const email = emailNuova();
+    const { data: id } = await creaDipendente('Prova Uscita', email);
+    await servizio.auth.admin.updateUserById(id as string, { password: 'Una-password-lunga-2026' });
+    expect((await clienteAnon().auth.signInWithPassword({ email, password: 'Una-password-lunga-2026' })).error).toBeNull();
+
+    const giancarlo = await clienteStaff(GIANCARLO);
+    expect((await giancarlo.rpc('rimuovi_dipendente', { p_user: id })).error).toBeNull();
+    expect((await clienteAnon().auth.signInWithPassword({ email, password: 'Una-password-lunga-2026' })).error).not.toBeNull();
+    const { data: elenco } = await giancarlo.rpc('elenco_staff');
+    expect((elenco as { user_id: string }[]).map((r) => r.user_id)).not.toContain(id);
+  });
+
+  test('non si toglie il titolare, né un residente; e un dipendente non toglie nessuno', async () => {
+    const giancarlo = await clienteStaff(GIANCARLO);
+    const { data: io } = await giancarlo.auth.getUser();
+    const rossi = (await servizio.from('profili').select('user_id').eq('codice', 'ROSSI01').single()).data!.user_id;
+    expect((await giancarlo.rpc('rimuovi_dipendente', { p_user: io.user!.id })).error?.code).toBe('P0002');
+    expect((await giancarlo.rpc('rimuovi_dipendente', { p_user: rossi })).error?.code).toBe('P0002');
+
+    const { data: id } = await creaDipendente('Prova Collega', emailNuova());
+    const sara = await clienteStaff(SARA);
+    expect((await sara.rpc('rimuovi_dipendente', { p_user: id })).error?.code).toBe('42501');
+    expect((await servizio.from('profili').select('user_id').eq('user_id', id)).data).toHaveLength(1);
   });
 });
