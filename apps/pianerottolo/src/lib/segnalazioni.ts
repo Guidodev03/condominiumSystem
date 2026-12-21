@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Palazzina } from './documenti';
+import { palazzineSalvate, salvaPalazzine } from './memoria';
 
 export type StatoSegnalazione = 'aperta' | 'presa_in_carico' | 'chiusa';
 export type Segnalazione = {
@@ -19,10 +20,16 @@ export function etichettaStato(s: Pick<Segnalazione, 'stato' | 'presa_in_carico_
   return 'Aperta';
 }
 
-/** Le palazzine dove abito: il filtro lo fa la RLS. */
+/** Le palazzine dove abito: il filtro lo fa la RLS. Al residente restano salvate sul telefono. */
 export async function caricaPalazzineMie(): Promise<Palazzina[]> {
   const { data, error } = await supabase.from('palazzine').select('id, nome').order('nome');
   if (error) throw error;
+  if (data.length === 0 && palazzineSalvate()?.length) {
+    // Con l'accesso scaduto la richiesta parte come anonimo e la RLS risponde «niente»: non è la verità.
+    const { data: sessione } = await supabase.auth.getSession();
+    if (!sessione.session) throw new Error('accesso da rinnovare');
+  }
+  salvaPalazzine(data);
   return data;
 }
 

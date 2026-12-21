@@ -257,3 +257,30 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Deroga alla progettazione:** prevedeva una sola pagina pubblica; l'informativa è la seconda.
 - **Limiti noti:** i file delle foto spariscono quando qualcuno apre lo studio; i dati di un collega si cancellano dal pannello Supabase; i testi sono una bozza, non un parere legale.
 - **Test:** 13 in più, scritti prima del codice, 6 dei quali sul database vero.
+
+## 2026-12-20 — Documentazione in italiano e dipendenze
+
+- **Utente:** ha chiesto di tradurre i `.md` in spagnolo e di tenere tutto il repository in italiano, perché il professore è italiano.
+- **IA:** ha tradotto il documento di progettazione e il piano, gli unici due `.md` versionati ancora in spagnolo, e ha rinominato il test di isolamento in `tests/isolamento.test.ts`.
+- **Non è solo una traduzione:** nel piano la regola sulla lingua diceva «commit e documentazione tecnica in spagnolo»; ora dice italiano. Anche i messaggi di commit previsti per le Task 1 e 2 sono tradotti, quindi non coincidono con quelli veri nella cronologia.
+- **Rimasti in spagnolo:** i primi quattro commit e quello di `cross-spawn`. Cambiarli vorrebbe dire riscrivere la cronologia già pubblicata.
+- **Push rifiutato al primo tentativo:** su GitHub c'era già la PR #1 (`cross-spawn` 7.1.2, per vulnerabilità), che in locale mancava. L'IA ha spostato il proprio commit sopra con un rebase, senza conflitti.
+- **Vulnerabilità ancora aperte:** `npm audit` ne segnala 9 moderate, nessuna alta o critica, in dipendenze indirette di Astro e `vite-plugin-pwa`. L'IA sconsiglia `npm audit fix --force`: riporterebbe Astro alla 5 e `vite-plugin-pwa` alla 1.1.
+- **Verificato:** i due documenti tradotti hanno lo stesso numero di righe, titoli, elenchi e caselle degli originali. Dopo `npm install`, suite completa: **219/219**.
+- **Da verificare a mano dall'utente:** la rilettura delle due traduzioni.
+
+## 2026-12-20 — L'app si apre e segnala anche già senza rete (R2, V2)
+
+- **Errore dell'IA, trovato rileggendo la scheda:** la coda delle foto funzionava solo se la rete cadeva con il modulo già aperto. Aprendo l'app in garage, senza rete, il residente vedeva la pagina di benvenuto come se non fosse mai entrato; «Segnala un guasto» diceva «Manca la rete». Le prove della Task 6 partivano sempre dal modulo già aperto, quindi non se ne era accorto nessuno.
+- **IA:** prima i test: 18 nuovi, 10 in rosso. Gli altri 8 erano già verdi e controllano che la modifica non apra buchi. Poi `memoria.ts`: il telefono ricorda profilo e palazzine del residente, li mostra subito e li aggiorna quando c'è rete.
+- **Decisioni dell'IA, da rivedere:**
+  - le palazzine si salvano già aprendo la home, così «Segnala» funziona in garage anche la prima volta;
+  - si salvano solo i residenti, non lo studio;
+  - se entra un'altra persona, o il codice viene rigenerato, i dati salvati spariscono;
+  - aggiornate l'informativa e `docs/gdpr.md`: sul telefono restano nome, codice e palazzine.
+- **Sicurezza:** i dati salvati servono solo a disegnare le schermate. Cosa si può leggere o scrivere lo decide sempre la RLS.
+- **Trovato leggendo il codice di Supabase:** dopo un'ora l'accesso va rinnovato e, senza rete, il tentativo può durare fino a 30 secondi. Per questo l'app non aspetta la risposta prima di mostrare la home.
+- **Verificato in Chrome** (senza finestra, con uno script, 390×844) sulla versione compilata, con l'accesso scaduto, la rete spenta e il server dell'app fermo: home in **0,1 s**, 4 foto salvate, app riaperta con le 4 foto «In attesa di rete»; tornata la rete, 1 segnalazione e 4 foto arrivate in **0,5 s** (immagini leggere, rete locale). I dati della prova sono stati cancellati.
+- **Limiti noti:** serve aver aperto l'app almeno una volta con la rete; i documenti senza rete non si leggono.
+- **Suite completa: 237/237.**
+- **Da verificare a mano dall'utente:** la stessa prova su un telefono vero.

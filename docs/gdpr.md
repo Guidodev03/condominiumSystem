@@ -20,6 +20,7 @@ I 24 e i 12 mesi sono una scelta del progetto, non un numero scritto nella legge
 
 - **Isolamento:** ogni residente legge solo i documenti delle sue palazzine e le sue segnalazioni. Lo controlla il database (RLS), con test automatici.
 - **Minimizzazione:** le foto sono ridisegnate sul telefono e perdono la posizione GPS. Se il telefono non ci riesce, la foto non parte.
+- **Sul telefono del residente** restano nome, codice e palazzine, per usare l'app senza rete. Si cancellano quando l'accesso non vale più, per esempio con un codice nuovo, appena il telefono torna in rete.
 - **Scadenze:** ogni notte alle 3 (UTC) `pg_cron` cancella quello che è scaduto.
 - **Niente tracciamento:** nessun cookie di profilazione, nessun contenuto da altri siti. Per questo non c'è un banner.
 

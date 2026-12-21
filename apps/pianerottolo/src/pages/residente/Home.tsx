@@ -3,6 +3,7 @@ import { Camera, ClipboardList, FileText } from 'lucide-react';
 import { Route, Routes, Link } from 'react-router';
 import type { Profilo } from '../../lib/accesso';
 import { avviaSincronizzazione } from '../../lib/coda';
+import { caricaPalazzineMie } from '../../lib/segnalazioni';
 import { supabase } from '../../lib/supabase';
 import Documenti from './Documenti';
 import Segnala from './Segnala';
@@ -25,6 +26,10 @@ function Inizio({ profilo }: { profilo: Profilo }) {
 export default function HomeResidente({ profilo }: { profilo: Profilo }) {
   // Una sola volta dopo il login: le foto in coda partono da sole, in qualunque pagina.
   useEffect(() => avviaSincronizzazione(supabase), []);
+  // Si salvano le palazzine adesso che forse c'è rete: «Segnala» serve in garage, dove non c'è.
+  useEffect(() => {
+    caricaPalazzineMie().catch(() => {});
+  }, [profilo.user_id]);
 
   return (
     <Routes>

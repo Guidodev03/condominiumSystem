@@ -3,17 +3,20 @@ import { ArrowLeft, Camera, CircleCheck, ClipboardList } from 'lucide-react';
 import { Link } from 'react-router';
 import { accoda, elencoCoda, MAX_DESCRIZIONE, MAX_FOTO, type SegnalazioneInCoda } from '../../lib/coda';
 import { comprimiFoto, FotoNonLeggibile } from '../../lib/foto';
+import { palazzineSalvate } from '../../lib/memoria';
 import { caricaPalazzineMie } from '../../lib/segnalazioni';
 import type { Palazzina } from '../../lib/documenti';
+
+const unica = (p: Palazzina[] | null) => (p?.length === 1 ? p[0].id : null);
 
 type FotoScelta = { file: File; anteprima: string };
 
 export default function Segnala() {
   const idDescrizione = useId();
   const idFoto = useId();
-  const [palazzine, setPalazzine] = useState<Palazzina[] | null>(null);
+  const [palazzine, setPalazzine] = useState(palazzineSalvate);
   const [erroreCaricamento, setErroreCaricamento] = useState(false);
-  const [palazzinaScelta, setPalazzinaScelta] = useState<string | null>(null);
+  const [palazzinaScelta, setPalazzinaScelta] = useState(() => unica(palazzine));
   const [foto, setFoto] = useState<FotoScelta[]>([]);
   const [troppeFoto, setTroppeFoto] = useState(false);
   const [nonLeggibili, setNonLeggibili] = useState(0);
@@ -26,9 +29,10 @@ export default function Segnala() {
     try {
       const mie = await caricaPalazzineMie();
       setPalazzine(mie);
-      if (mie.length === 1) setPalazzinaScelta(mie[0].id);
+      setPalazzinaScelta((scelta) => (mie.some((p) => p.id === scelta) ? scelta : unica(mie)));
     } catch {
-      setErroreCaricamento(true);
+      // Senza rete bastano quelle salvate sul telefono.
+      setErroreCaricamento(palazzineSalvate() === null);
     }
   }
   useEffect(() => {

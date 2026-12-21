@@ -39,7 +39,7 @@ export default function Privacy() {
       </ul>
 
       <h2>Cosa resta sul telefono</h2>
-      <p>Il telefono ricorda che siete entrati e conserva le foto finché non sono partite. Serve a far funzionare l'app. Non ci sono cookie pubblicitari o di controllo.</p>
+      <p>Il telefono ricorda che siete entrati, il vostro nome, il codice e la palazzina, e conserva le foto finché non sono partite. Serve a far funzionare l'app anche senza rete. Non ci sono cookie pubblicitari o di controllo.</p>
 
       <h2>Cosa potete chiedere</h2>
       <p>Una copia dei vostri dati, di correggerli, di cancellarli, di limitarne l'uso o di opporvi. Basta telefonare allo studio: rispondiamo entro un mese.</p>

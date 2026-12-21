@@ -25,11 +25,13 @@ vi.mock('../../lib/segnalazioni', async (originale) => ({
 import Segnala from './Segnala';
 import { CodaNonDisponibile } from '../../lib/coda';
 import { FotoNonLeggibile } from '../../lib/foto';
+import { salvaPalazzine, salvaProfilo } from '../../lib/memoria';
 
 const MILANO = { id: 'p-milano', nome: 'Condominio Via Milano 12' };
 const GRAMSCI = { id: 'p-gramsci', nome: 'Residenza Gramsci' };
 
 beforeEach(() => {
+  localStorage.clear();
   // jsdom non crea anteprime di immagini
   URL.createObjectURL = vi.fn(() => 'blob:anteprima');
   URL.revokeObjectURL = vi.fn();
@@ -54,6 +56,50 @@ const aggiungiFoto = (n: number) =>
   });
 const scrivi = (testo: string) => fireEvent.change(screen.getByLabelText(/Cosa è successo/), { target: { value: testo } });
 const invia = () => screen.getByRole('button', { name: 'Invia' });
+
+function giaStatoQui(palazzine: (typeof MILANO)[]) {
+  salvaProfilo({ user_id: 'u1', codice: 'ROSSI01', nome: 'Maria Rossi', ruolo: 'residente' });
+  salvaPalazzine(palazzine);
+}
+
+describe('Segnala un guasto, già senza rete quando si apre', () => {
+  test('il modulo c’è subito e la segnalazione si salva con la palazzina giusta', async () => {
+    giaStatoQui([MILANO]);
+    caricaPalazzineMie.mockRejectedValue(new Error('rete'));
+    accoda.mockResolvedValue({ id: 's1', palazzina_id: MILANO.id, descrizione: 'Perdita', creata: false, foto: [] });
+    mostra();
+    expect(screen.getByLabelText(/Cosa è successo/)).toBeTruthy();
+    await vi.waitFor(() => expect(caricaPalazzineMie).toHaveBeenCalled());
+    expect(screen.queryByRole('alert')).toBeNull();
+    aggiungiFoto(1);
+    scrivi('Perdita');
+    fireEvent.click(invia());
+    await vi.waitFor(() => expect(accoda).toHaveBeenCalledWith(expect.objectContaining({ palazzina_id: MILANO.id })));
+  });
+
+  test('con due palazzine salvate chiede comunque quale', () => {
+    giaStatoQui([MILANO, GRAMSCI]);
+    caricaPalazzineMie.mockRejectedValue(new Error('rete'));
+    mostra();
+    expect(screen.getByRole('radiogroup', { name: /In quale palazzina/ })).toBeTruthy();
+  });
+
+  test('se le palazzine sono cambiate, una scelta che non vale più si toglie', async () => {
+    giaStatoQui([MILANO]);
+    caricaPalazzineMie.mockResolvedValue([GRAMSCI, { id: 'p-venezia', nome: 'Viale Venezia' }]);
+    mostra();
+    await screen.findByRole('radiogroup');
+    aggiungiFoto(1);
+    scrivi('Perdita');
+    expect(invia()).toHaveProperty('disabled', true);
+  });
+
+  test('mai entrati con la rete: lo dice, invece di un modulo che non può funzionare', async () => {
+    caricaPalazzineMie.mockRejectedValue(new Error('rete'));
+    mostra();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Manca la rete/);
+  });
+});
 
 describe('Segnala un guasto', () => {
   test('con una sola palazzina non mostra la scelta', async () => {

@@ -1,3 +1,4 @@
+import { dimentica, profiloSalvato, salvaProfilo } from './memoria';
 import { supabase } from './supabase';
 
 export type Ruolo = 'residente' | 'dipendente' | 'titolare';
@@ -34,10 +35,23 @@ export async function entraConQR(hash: string): Promise<'ok' | 'codice-non-valid
   }
 }
 
+/** Il profilo di chi è entrato. Se la rete non risponde vale quello salvato sul telefono. */
 export async function caricaProfilo(): Promise<Profilo | null> {
-  const { data: sessione } = await supabase.auth.getSession();
+  const { data: sessione, error: nonRinnovata } = await supabase.auth.getSession();
   const uid = sessione.session?.user.id;
-  if (!uid) return null;
-  const { data } = await supabase.from('profili').select('user_id, codice, nome, ruolo').eq('user_id', uid).maybeSingle();
+  if (!uid) {
+    // Con un errore l'accesso c'è ma non si è potuto rinnovare. Se invece non vale più,
+    // Supabase lo toglie e manda SIGNED_OUT: si ripassa di qui senza errore.
+    if (nonRinnovata) return profiloSalvato();
+    dimentica();
+    return null;
+  }
+  const { data, error } = await supabase.from('profili').select('user_id, codice, nome, ruolo').eq('user_id', uid).maybeSingle();
+  if (error) {
+    const salvato = profiloSalvato();
+    return salvato?.user_id === uid ? salvato : null;
+  }
+  if (data) salvaProfilo(data);
+  else dimentica();
   return data;
 }
