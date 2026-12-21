@@ -346,3 +346,14 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Limite noto, da rivedere:** «invito in attesa» si basa sull'ultimo accesso. Chi apre il link entra, quindi risulta attivo anche se poi non sceglie la password.
 - **Verificato:** l'email aperta in Mailpit (Chrome); il messaggio di prova è stato cancellato. I test tolgono i dipendenti e le email che creano.
 - **Suite completa: 296/296.**
+
+## 2026-12-22 — Gestione utenti (passo 5): la pagina «Imposta la password»
+
+- **IA:** prima i test in rosso (16 di logica in `lib/password.test.ts`, 9 di componente in `ImpostaPassword.test.tsx`), poi la pagina `/studio/password`. È fuori dal layout dello studio, così il rinvio alla panoramica non la copre.
+- **Come funziona:** il pulsante dell'email porta qui con la sessione nell'indirizzo (`#access_token…`). La pagina mostra con quale email si entra, chiede la password due volte (almeno 10 caratteri), la salva con `updateUser` e porta a `/studio`. Un residente che arriva qui viene mandato alla sua pagina.
+- **Link scaduto o già usato:** Supabase rimanda con `#error_code=otp_expired`. Il client di Supabase cancella subito quell'indirizzo, quindi `lib/avvio.ts`, importato per primo in `main.tsx`, lo legge prima. La pagina dice «Il link non vale più» e chiede di farsi rimandare l'email dal titolare.
+- **`config.toml`:** `minimum_password_length = 10`, lo stesso minimo della pagina; così lo controlla anche Auth e non si aggira dal browser. Supabase riavviato; i dati sono rimasti.
+- **Messaggi per gli errori di Auth:** password uguale alla precedente, password troppo debole, link scaduto durante la compilazione (401/403), rete assente.
+- **Verificato in Chrome**, con un dipendente di prova invitato da script: link dell'email → modulo con l'email giusta; password ripetuta diversa → errore sotto il campo, focus lì e `aria-invalid`; password corretta → panoramica da «Carla Prova, Dipendente»; lo stesso link riaperto → «Il link non vale più». Un'estensione di Chrome copriva i campi password, quindi l'invio è stato fatto con `form.requestSubmit()`. Il dipendente e la sua email sono stati tolti; la sessione del titolare è stata ripristinata.
+- **Suite completa: 321/321**, `tsc` della PWA senza errori. In due giri precedenti è fallito un test diverso ogni volta, senza legame con questa modifica: quello dell'email subito dopo il riavvio di Supabase (Auth non ancora pronto) e quello della vetrina sui prezzi, che si scontra con `isolamento.test.ts` quando gira in parallelo.
+- **Nota sul commit:** il lavoro del passo 5 è finito nel commit `c1cb966` con il messaggio del passo 4.

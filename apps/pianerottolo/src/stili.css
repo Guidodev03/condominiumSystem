@@ -53,6 +53,8 @@ input, select, textarea {
   border: 2px solid var(--bordo); border-radius: 0.5rem;
 }
 .campo { margin-bottom: 1rem; }
+input[aria-invalid='true'] { border-color: var(--errore); }
+.campo-errore { margin: 0.25rem 0 0; color: var(--errore); font-weight: 600; }
 
 .avviso { padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem; }
 .avviso.errore { color: var(--errore); background: var(--errore-sfondo); border: 2px solid var(--errore); }

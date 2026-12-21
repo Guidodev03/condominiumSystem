@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { useProfilo } from './lib/useProfilo';
 import Entra from './pages/Entra';
 import LoginStudio from './pages/LoginStudio';
+import ImpostaPassword from './pages/ImpostaPassword';
 import Benvenuto from './pages/Benvenuto';
 import Privacy from './pages/Privacy';
 import HomeResidente from './pages/residente/Home';
@@ -28,6 +29,8 @@ export default function App() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/entra" element={<Entra />} />
       <Route path="/studio/login" element={staff ? <Navigate to="/studio" replace /> : <LoginStudio />} />
+      {/* Fuori dalla cornice dello studio: chi arriva dal link dell'email è già dentro, ma deve restare qui. */}
+      <Route path="/studio/password" element={<ImpostaPassword profilo={profilo} />} />
       <Route
         path="/studio"
         element={
