@@ -29,6 +29,8 @@
 .pp-euro span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--s-secondario); pointer-events: none; }
 
 .pp-campo [aria-invalid='true'] { border-color: var(--errore); }
+.pp .pp-filtro { margin-top: 6px; color: var(--s-secondario); font-size: 15px; }
+.pp .pp-filtro:empty { margin: 0; }
 .pp .pp-errore { margin-top: 6px; color: var(--errore); font-size: 15px; font-weight: 500; }
 .pp .pp-avviso { margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; background: #fff3d6; color: #5c3b00; font-size: 15px; }
 .pp form > .avviso { margin-bottom: 20px; }

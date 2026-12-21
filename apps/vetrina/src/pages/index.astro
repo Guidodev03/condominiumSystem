@@ -1,6 +1,7 @@
 ---
 import Pagina from '../layouts/Pagina.astro';
 import { FASCE, euro, paragrafi } from '../lib/prezzi';
+import type { Regola } from '../lib/campi';
 import { anonimo } from '../lib/supabase';
 
 const { data: pagina, error } = await anonimo
@@ -17,12 +18,21 @@ else if (!pagina) Astro.response.status = 503;
 
 const fasce = pagina && FASCE.map((f) => ({ ...f, prezzo: euro(pagina[`prezzo_${f.id}`]) }));
 
-type Campo = { nome: string; etichetta: string; tipo?: string; tastiera?: 'numeric' | 'tel'; riempi: 'name' | 'organization' | 'tel' | 'off' };
+// `regola`: che cosa si può scrivere (lib/campi.ts). `max` come in lib/prova.ts: il server rifà gli stessi controlli.
+type Campo = {
+  nome: string;
+  etichetta: string;
+  tipo?: string;
+  tastiera?: 'numeric' | 'tel';
+  riempi: 'name' | 'organization' | 'tel' | 'off';
+  regola?: Regola;
+  max: number;
+};
 const CAMPI: Campo[] = [
-  { nome: 'nome', etichetta: 'Nome e cognome', riempi: 'name' },
-  { nome: 'studio', etichetta: 'Nome dello studio', riempi: 'organization' },
-  { nome: 'n_condomini', etichetta: 'Quanti condomini amministri', tastiera: 'numeric', riempi: 'off' },
-  { nome: 'telefono', etichetta: 'Telefono', tipo: 'tel', tastiera: 'tel', riempi: 'tel' },
+  { nome: 'nome', etichetta: 'Nome e cognome', riempi: 'name', regola: 'nome', max: 100 },
+  { nome: 'studio', etichetta: 'Nome dello studio', riempi: 'organization', max: 100 },
+  { nome: 'n_condomini', etichetta: 'Quanti condomini amministri', tastiera: 'numeric', riempi: 'off', regola: 'cifre', max: 5 },
+  { nome: 'telefono', etichetta: 'Telefono', tipo: 'tel', tastiera: 'tel', riempi: 'tel', regola: 'telefono', max: 20 },
 ];
 const primoErrore = CAMPI.find((c) => prova?.errori[c.nome])?.nome;
 ---
@@ -77,8 +87,9 @@ const primoErrore = CAMPI.find((c) => prova?.errori[c.nome])?.nome;
             La richiesta non è partita. Quello che hai scritto è ancora qui: riprova tra un minuto, oppure chiama lo <a href="tel:+390301234567">030 1234567</a>.
           </p>
         )}
-        {CAMPI.map(({ nome, etichetta, tipo = 'text', tastiera, riempi }) => {
+        {CAMPI.map(({ nome, etichetta, tipo = 'text', tastiera, riempi, regola, max }) => {
           const errore = prova?.errori[nome];
+          const descritto = [regola && `filtro-${nome}`, errore && `errore-${nome}`].filter(Boolean).join(' ');
           return (
             <div class="campo">
               <label for={nome}>{etichetta}</label>
@@ -88,12 +99,16 @@ const primoErrore = CAMPI.find((c) => prova?.errori[c.nome])?.nome;
                 type={tipo}
                 inputmode={tastiera}
                 autocomplete={riempi}
+                maxlength={max}
+                data-regola={regola}
                 required
                 value={prova?.valori[nome]}
                 aria-invalid={errore ? 'true' : undefined}
-                aria-describedby={errore ? `errore-${nome}` : undefined}
+                aria-describedby={descritto || undefined}
                 autofocus={nome === primoErrore}
               />
+              {/* Vuoto finché non arriva un carattere che non va: c'è da subito, così il lettore di schermo lo annuncia. */}
+              {regola && <p class="filtro" id={`filtro-${nome}`} aria-live="polite" />}
               {errore && <p class="errore" id={`errore-${nome}`}>{errore}</p>}
             </div>
           );
@@ -107,6 +122,33 @@ const primoErrore = CAMPI.find((c) => prova?.errori[c.nome])?.nome;
 
 <script>
   import { fasciaPer } from '../lib/prezzi';
+  import { filtra, SPIEGAZIONE, type Regola } from '../lib/campi';
+
+  // Un carattere che il campo non vuole non ci entra: resta il valore di prima, col cursore dov'era.
+  // Il controllo che conta lo rifà il server (lib/prova.ts): questo serve a chi compila.
+  for (const campo of document.querySelectorAll<HTMLInputElement>('input[data-regola]')) {
+    const regola = campo.dataset.regola as Regola;
+    const aiuto = document.getElementById(`filtro-${campo.name}`);
+    let prima = campo.value;
+    let cursore: [number | null, number | null] = [null, null];
+    campo.addEventListener('beforeinput', () => {
+      prima = campo.value;
+      cursore = [campo.selectionStart, campo.selectionEnd];
+    });
+    campo.addEventListener('input', () => {
+      const { valore, rifiutato } = filtra(regola, prima, campo.value);
+      if (valore !== campo.value) {
+        campo.value = valore;
+        if (rifiutato && cursore[0] !== null) campo.setSelectionRange(cursore[0], cursore[1]);
+      }
+      // La spiegazione resta finché si è nel campo: sparire al tasto dopo la farebbe solo lampeggiare.
+      if (aiuto && rifiutato) aiuto.textContent = SPIEGAZIONE[regola];
+      prima = campo.value;
+    });
+    campo.addEventListener('blur', () => {
+      if (aiuto) aiuto.textContent = '';
+    });
+  }
 
   const campanelli = [...document.querySelectorAll<HTMLButtonElement>('[data-fascia]')];
   const schermo = document.querySelector('[data-schermo]');

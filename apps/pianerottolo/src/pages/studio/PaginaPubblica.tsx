@@ -15,6 +15,7 @@ import {
   type ModuloPagina,
   type PaginaPubblica as Pagina,
 } from '../../lib/pagina';
+import { filtra, SPIEGAZIONE } from '../../lib/campi';
 import './pagina.css';
 
 type Campo = keyof ErroriPagina;
@@ -41,6 +42,7 @@ export default function PaginaPubblica() {
   const [errori, setErrori] = useState<ErroriPagina>({});
   const [invio, setInvio] = useState<'no' | 'in-corso' | 'fallito'>('no');
   const [fascia, setFascia] = useState<Campo>('prezzo_fino_50');
+  const [rifiutato, setRifiutato] = useState<Campo | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const avviso = useRef<HTMLDivElement>(null);
 
@@ -93,6 +95,14 @@ export default function PaginaPubblica() {
   function cambia(campo: Campo, valore: string) {
     setScritto((s) => ({ ...s!, [campo]: valore }));
     setErrori((e) => ({ ...e, [campo]: undefined }));
+  }
+
+  /** Nei prezzi entrano solo cifre: una lettera o una virgola non arriva nemmeno nel campo. */
+  function cambiaPrezzo(campo: Campo, valore: string) {
+    const esito = filtra('cifre', scritto![campo], valore);
+    // La spiegazione resta finché si è nel campo: sparire al tasto dopo la farebbe solo lampeggiare.
+    if (esito.rifiutato) setRifiutato(campo);
+    else cambia(campo, esito.valore);
   }
 
   async function invia(e: FormEvent) {
@@ -166,16 +176,22 @@ export default function PaginaPubblica() {
                   <label htmlFor={`pp-${campo}`}>{nome} condomini</label>
                   <div className="pp-euro">
                     <input
-                      {...aria(campo)}
+                      {...aria(campo, `pp-${campo}-filtro`)}
                       type="text"
                       inputMode="numeric"
+                      maxLength={5}
                       autoComplete="off"
                       value={scritto[campo]}
                       onFocus={() => setFascia(campo)}
-                      onChange={(e) => cambia(campo, e.target.value)}
+                      onBlur={() => setRifiutato(null)}
+                      onChange={(e) => cambiaPrezzo(campo, e.target.value)}
                     />
                     <span aria-hidden="true">€</span>
                   </div>
+                  {/* Sempre presente, anche vuoto: un lettore di schermo annuncia solo le regioni che c'erano già. */}
+                  <p className="pp-filtro" id={`pp-${campo}-filtro`} aria-live="polite">
+                    {rifiutato === campo ? SPIEGAZIONE.cifre : ''}
+                  </p>
                   {errore(campo)}
                 </div>
               ))}

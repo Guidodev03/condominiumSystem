@@ -298,3 +298,21 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Trovato rileggendo il codice e dichiarato in 7.5:** residenti e palazzine nuovi si creano solo dal pannello di Supabase; la schermata «Segnalazioni» dello studio carica tutto senza dividere in pagine, e oltre 1000 righe Supabase taglia.
 - **Suite completa: 237/237**, build delle due app senza errori.
 - **Da verificare a mano dall'utente:** la rilettura di tutta la relazione, soprattutto 7.6 e 7.9, scritte in prima persona.
+
+## 2026-12-21 — Gestione utenti (passo 1) e campi dei moduli
+
+- **Utente:** ha chiesto di gestire gli utenti dal pannello dello studio. Ha scelto: residenti e dipendenti; i residenti li crea tutto lo studio; funzioni SQL invece di una Edge Function; ai dipendenti arriva un'email di invito.
+- **Errore dell'IA, corretto prima di toccare niente:** cercando quali servizi di Supabase si potevano spegnere, aveva detto che lo Storage non si usava. Cercava nella cartella `src/` invece che in `apps/`. Lo Storage serve (foto e documenti); nessun servizio è stato spento.
+- **Passo 1 (`crea_residente`):** prima 4 test di integrazione in rosso, poi la migrazione `20261221000001_utenti.sql`. L'utente di Auth, il profilo e le palazzine nascono nella stessa transazione: se due persone dello studio creano un «Rossi» nello stesso istante, la seconda riprova con `ROSSI02` e non resta un utente a metà.
+- **Utente:** ha chiesto che nei moduli non si possa scrivere altro da quello che si chiede, e che il telefono accetti solo numeri.
+- **IA:** ha controllato tutti i campi delle due app. Andavano già bene: login (email), documenti (data, titolo con limite, solo PDF), segnalazione (solo immagini, 280 caratteri), ricerca residenti (il testo viene ripulito prima della query). Da sistemare:
+  - **Vetrina, richiesta di prova:** nel nome solo lettere; nei condomini solo cifre (massimo 5); nel telefono solo cifre e il `+` davanti. Prima si poteva scrivere di tutto e l'errore arrivava solo dopo l'invio.
+  - **Studio, pagina pubblica:** nei prezzi solo cifre (massimo 5).
+- **Decisioni dell'IA, da rivedere:**
+  - un carattere sbagliato non entra e sotto il campo compare perché («Qui vanno solo cifre…»), annunciato al lettore di schermo; la frase resta finché si è nel campo, per non lampeggiare;
+  - incollando «240,50» il campo resta com'era: togliere solo la virgola avrebbe dato 24050 €;
+  - nel telefono i separatori incollati (`333-123.45.67`) si tolgono da soli, perché non cambiano il numero;
+  - anche il server della vetrina rifiuta un nome con cifre o simboli, per chi manda la richiesta senza la pagina (provato con `curl`: risposta 422 con i tre errori).
+- **Verificato in Chrome:** vetrina (tasti, incolla, uscita dal campo) e prezzi della pagina pubblica, senza salvare niente.
+- **Suite completa: 276/276**, `tsc` della PWA senza errori. `astro check` non gira con TypeScript 7.
+- **Da aggiornare a fine lavoro:** la relazione, in 7.5, dice ancora che residenti e palazzine nuovi si creano solo dal pannello di Supabase.

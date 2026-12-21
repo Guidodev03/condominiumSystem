@@ -1,3 +1,5 @@
+import { rispetta } from './campi';
+
 export type RichiestaProva = { nome: string; studio: string; n_condomini: number; telefono: string };
 export type EsitoValidazione = { ok: true; dati: RichiestaProva } | { ok: false; errori: Record<string, string> };
 
@@ -21,6 +23,7 @@ export function validaRichiesta(form: FormData): EsitoValidazione {
   const errori: Record<string, string> = {};
   if (!nome) errori.nome = 'Scrivi il tuo nome.';
   else if (nome.length > MAX_NOME) errori.nome = `Il nome è troppo lungo: al massimo ${MAX_NOME} caratteri.`;
+  else if (!rispetta('nome', nome)) errori.nome = 'Scrivi il nome solo con lettere.';
   if (!studio) errori.studio = 'Scrivi il nome del tuo studio.';
   else if (studio.length > MAX_NOME) errori.studio = `Il nome dello studio è troppo lungo: al massimo ${MAX_NOME} caratteri.`;
   if (n_condomini < 1 || n_condomini > MAX_CONDOMINI) errori.n_condomini = 'Scrivi quanti condomini amministri, in cifre: per esempio 72.';

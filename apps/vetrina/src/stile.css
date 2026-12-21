@@ -89,6 +89,8 @@ h1 + .testo { margin-top: 20px; }
   background: #fff; border: 1px solid #707789; border-radius: 6px;
 }
 .campo [aria-invalid='true'] { border: 2px solid var(--errore); }
+.filtro { margin-top: 6px; font-size: 1rem; color: var(--secondario); }
+.filtro:empty { margin: 0; }
 .errore { margin-top: 6px; font-size: 1rem; font-weight: 550; color: var(--errore); }
 .avviso { margin-bottom: 20px; padding: 14px 16px; color: var(--errore); background: #fdecec; border-radius: 6px; }
 .avviso a { color: inherit; }

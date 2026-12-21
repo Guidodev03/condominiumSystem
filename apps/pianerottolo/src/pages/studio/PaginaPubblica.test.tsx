@@ -64,13 +64,27 @@ describe('Pagina pubblica', () => {
   test('dati sbagliati: errore sotto ogni campo, focus sul primo, niente salvataggio', async () => {
     await pronta();
     scrivi(/Testo/, '  ');
-    scrivi(/Oltre 150/, '240,50');
+    scrivi(/Oltre 150/, '');
     salva();
     expect(await screen.findByText('Scrivi qualche riga per i colleghi.')).toBeTruthy();
-    expect(screen.getByText(/oltre 150 condomini va scritto in euro interi/)).toBeTruthy();
+    expect(screen.getByText('Scrivi il prezzo per chi ha oltre 150 condomini.')).toBeTruthy();
     expect(campo(/Oltre 150/).getAttribute('aria-invalid')).toBe('true');
     await waitFor(() => expect(document.activeElement).toBe(campo(/Testo/)));
     expect(salvaPagina).not.toHaveBeenCalled();
+  });
+
+  test('in un prezzo lettere, punti e virgole non entrano, e lo dice', async () => {
+    await pronta();
+    scrivi(/Oltre 150/, '240,50');
+    expect(campo(/Oltre 150/).value).toBe('240');
+    expect(screen.getByText('Qui vanno solo cifre, senza punti né virgole.')).toBeTruthy();
+    // Resta mentre si continua a scrivere (non lampeggia) e sparisce uscendo dal campo.
+    scrivi(/Oltre 150/, '250');
+    expect(campo(/Oltre 150/).value).toBe('250');
+    expect(screen.getByText('Qui vanno solo cifre, senza punti né virgole.')).toBeTruthy();
+    fireEvent.blur(campo(/Oltre 150/));
+    expect(screen.queryByText('Qui vanno solo cifre, senza punti né virgole.')).toBeNull();
+    expect(campo(/Oltre 150/).maxLength).toBe(5);
   });
 
   test('l’errore di un campo sparisce appena lo si corregge', async () => {

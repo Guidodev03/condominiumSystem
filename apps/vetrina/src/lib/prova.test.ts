@@ -50,4 +50,14 @@ describe('validaRichiesta', () => {
     const r = validaRichiesta(modulo({ ...giusto, nome: 'a'.repeat(101) }));
     expect(r.ok ? [] : Object.keys(r.errori)).toEqual(['nome']);
   });
+
+  // Il filtro del modulo gira nel browser: chi manda la richiesta senza la pagina (curl) passa di qui.
+  test.each(['Paola 2', 'Paola <script>', 'http://spam.example'])('nome «%s» → errore', (nome) => {
+    const r = validaRichiesta(modulo({ ...giusto, nome }));
+    expect(r.ok ? {} : r.errori).toEqual({ nome: 'Scrivi il nome solo con lettere.' });
+  });
+
+  test.each(["Maria D'Amico-Rossi", 'Nicolò Bianchi Jr.'])('nome «%s» va bene', (nome) => {
+    expect(validaRichiesta(modulo({ ...giusto, nome })).ok).toBe(true);
+  });
 });
