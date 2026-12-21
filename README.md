@@ -105,5 +105,6 @@ I link e i QR portano a `localhost`, quindi la PWA si prova con la vista telefon
 
 ## Documentazione
 
+- [Relazione tecnica](docs/relazione.md), anche in [PDF](docs/relazione.pdf)
 - [Progettazione](docs/superpowers/specs/2026-11-23-pianerottolo-design.md) e [piano](docs/superpowers/plans/2026-11-23-pianerottolo.md)
 - [Registro IA](docs/registro-ia.md): cosa ha fatto l'IA, cosa ha deciso l'utente, gli errori trovati

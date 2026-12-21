@@ -284,3 +284,17 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Limiti noti:** serve aver aperto l'app almeno una volta con la rete; i documenti senza rete non si leggono.
 - **Suite completa: 237/237.**
 - **Da verificare a mano dall'utente:** la stessa prova su un telefono vero.
+
+## 2026-12-21 — Relazione tecnica
+
+- **Utente:** ha chiesto che cosa mancava per consegnare oggi. L'IA ha trovato la scheda nella cartella Download: la relazione (domande della sezione 6 e sezione 7) non era ancora stata scritta.
+- **IA:** ha scritto `docs/relazione.md`, con le domande della scheda nello stesso ordine e le risposte prese dalla progettazione, da questo registro e dal codice. Poi ha generato `docs/relazione.pdf` (A4, 14 pagine) con Chrome senza finestra. Il PDF della scheda non ha campi compilabili e i riquadri sono piccoli: la scheda stessa permette di ripetere la struttura su un foglio a parte.
+- **Utente:** ha approvato le due proposte dell'IA per le risposte personali: in 7.6 la decisione contro l'IA («al più presto» invece di «oggi») e in 7.9 la cosa da rifare (prove senza rete che partivano dal modulo già aperto).
+- **Decisioni dell'IA, da rivedere:**
+  - in 7.6, come errore dell'IA, l'*upsert* del piano, per non ripetere la storia di 7.9;
+  - in 6.4, «giugno è più realistico» per il lancio ai residenti;
+  - otto scelte tecniche in 7.4, compreso il visore PDF scelto dall'utente.
+- **Verificato:** le cifre della relazione vengono da questo registro, le versioni dai `package.json` e i testi delle schermate dal codice. Rileggendo il codice sono state corrette due frasi: le foto mancanti nello studio e il numero di comandi per l'avvio.
+- **Trovato rileggendo il codice e dichiarato in 7.5:** residenti e palazzine nuovi si creano solo dal pannello di Supabase; la schermata «Segnalazioni» dello studio carica tutto senza dividere in pagine, e oltre 1000 righe Supabase taglia.
+- **Suite completa: 237/237**, build delle due app senza errori.
+- **Da verificare a mano dall'utente:** la rilettura di tutta la relazione, soprattutto 7.6 e 7.9, scritte in prima persona.
