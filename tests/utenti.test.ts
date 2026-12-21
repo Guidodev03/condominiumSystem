@@ -70,3 +70,48 @@ describe('crea_residente', () => {
     expect((await servizio.from('profili').select('user_id').eq('nome', `Vuoto ${cognome}`)).data).toEqual([]);
   });
 });
+
+describe('imposta_palazzine', () => {
+  const palazzineDi = async (user_id: string) =>
+    new Set(((await servizio.from('residenze').select('palazzina_id').eq('user_id', user_id)).data ?? []).map((r) => r.palazzina_id));
+
+  test('lo staff cambia le palazzine e il residente vede i documenti di quelle nuove', async () => {
+    const { data: r } = await creaResidente(`Trasloco ${cognomeNuovo()}`, [PALAZZINE.milano.id]);
+    const sara = await clienteStaff(SARA);
+    const { error } = await sara.rpc('imposta_palazzine', { p_user: r!.user_id, p_palazzine: [PALAZZINE.venezia.id, PALAZZINE.gramsci.id] });
+    expect(error).toBeNull();
+    expect(await palazzineDi(r!.user_id)).toEqual(new Set([PALAZZINE.venezia.id, PALAZZINE.gramsci.id]));
+
+    const residente = clienteAnon();
+    await residente.auth.signInWithPassword({ email: emailResidente(r!.codice), password: r!.segreto });
+    const { data: documenti } = await residente.from('documenti').select('palazzina_id');
+    expect(new Set(documenti!.map((d) => d.palazzina_id))).toEqual(new Set([PALAZZINE.venezia.id, PALAZZINE.gramsci.id]));
+  });
+
+  test('senza palazzine o con una che non esiste: errore, e restano quelle di prima', async () => {
+    const { data: r } = await creaResidente(`Fermo ${cognomeNuovo()}`, [PALAZZINE.milano.id]);
+    const sara = await clienteStaff(SARA);
+    for (const palazzine of [[], [crypto.randomUUID()], [PALAZZINE.venezia.id, crypto.randomUUID()]]) {
+      const { error } = await sara.rpc('imposta_palazzine', { p_user: r!.user_id, p_palazzine: palazzine });
+      expect(error?.code).toBe('22023');
+    }
+    expect(await palazzineDi(r!.user_id)).toEqual(new Set([PALAZZINE.milano.id]));
+  });
+
+  test('una persona dello studio non riceve palazzine', async () => {
+    const { data: staff } = await servizio.from('profili').select('user_id').eq('ruolo', 'dipendente').limit(1).single();
+    const sara = await clienteStaff(SARA);
+    const { error } = await sara.rpc('imposta_palazzine', { p_user: staff!.user_id, p_palazzine: [PALAZZINE.milano.id] });
+    expect(error?.code).toBe('P0002');
+    expect(await palazzineDi(staff!.user_id)).toEqual(new Set());
+  });
+
+  test('un residente e chi non è entrato non possono', async () => {
+    const { data: r } = await creaResidente(`Bersaglio ${cognomeNuovo()}`, [PALAZZINE.milano.id]);
+    for (const c of [await clienteResidente('ROSSI01'), clienteAnon()]) {
+      const { error } = await c.rpc('imposta_palazzine', { p_user: r!.user_id, p_palazzine: [PALAZZINE.gramsci.id] });
+      expect(error?.code).toBe('42501');
+    }
+    expect(await palazzineDi(r!.user_id)).toEqual(new Set([PALAZZINE.milano.id]));
+  });
+});
