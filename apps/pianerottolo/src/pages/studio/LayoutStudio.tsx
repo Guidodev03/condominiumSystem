@@ -1,7 +1,7 @@
 import './studio.css'; // prima delle pagine: a parità di peso vince lo stile della pagina
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
-import { FileText, Globe, LayoutDashboard, LogOut, Menu, PhoneIncoming, TriangleAlert, Users, X, type LucideIcon } from 'lucide-react';
+import { FileText, Globe, LayoutDashboard, LogOut, Menu, PhoneIncoming, TriangleAlert, UserCog, Users, X, type LucideIcon } from 'lucide-react';
 import { Toaster } from 'sonner';
 import '@fontsource-variable/inter';
 import type { Profilo } from '../../lib/accesso';
@@ -16,6 +16,7 @@ export { default as DocumentiStudio } from './DocumentiStudio';
 export { default as Residenti } from './Residenti';
 export { default as Richieste } from './Richieste';
 export { default as PaginaPubblica } from './PaginaPubblica';
+export { default as Dipendenti } from './Dipendenti';
 
 const SEGNALAZIONI = '/studio/segnalazioni';
 type Voce = { a: string; testo: string; Icona: LucideIcon; soloTitolare?: boolean };
@@ -39,6 +40,12 @@ const SEZIONI: { id: string; nome: string; voci: Voce[] }[] = [
       // Nasconderla è solo chiarezza: chi non è titolare viene comunque fermato dalla RLS (task 2).
       { a: '/studio/pagina-pubblica', testo: 'Pagina pubblica', Icona: Globe, soloTitolare: true },
     ],
+  },
+  {
+    // «Colleghi» sono gli altri amministratori (i possibili clienti); qui ci sono le persone di questo studio.
+    id: 'menu-persone',
+    nome: 'Studio',
+    voci: [{ a: '/studio/dipendenti', testo: 'Dipendenti', Icona: UserCog, soloTitolare: true }],
   },
 ];
 
@@ -73,6 +80,10 @@ export default function LayoutStudio({ profilo }: { profilo: Profilo }) {
   const aperte = useAperte();
   const [aperto, setAperto] = useState(false);
   const pulsante = useRef<HTMLButtonElement>(null);
+  // Una sezione senza voci per questo ruolo non mostra nemmeno il titolo.
+  const sezioni = SEZIONI.map((s) => ({ ...s, voci: s.voci.filter((v) => !v.soloTitolare || profilo.ruolo === 'titolare') })).filter(
+    (s) => s.voci.length > 0,
+  );
 
   // Se non riesce non è un problema di chi sta lavorando: si riprova alla prossima apertura.
   useEffect(() => void eliminaFotoInLista().catch(() => {}), []);
@@ -109,29 +120,27 @@ export default function LayoutStudio({ profilo }: { profilo: Profilo }) {
       </button>
 
       <nav id="menu-studio" className="studio-menu" aria-label="Menu dello studio" data-aperto={aperto}>
-        {SEZIONI.map((s) => (
+        {sezioni.map((s) => (
           <div key={s.id}>
             <p id={s.id}>{s.nome}</p>
             <ul aria-labelledby={s.id}>
-              {s.voci
-                .filter((v) => !v.soloTitolare || profilo.ruolo === 'titolare')
-                .map(({ a, testo, Icona }) => (
-                  <li key={a}>
-                    <NavLink to={a} onClick={() => setAperto(false)}>
-                      <Icona aria-hidden="true" size={20} strokeWidth={1.75} />
-                      <span>{testo}</span>
-                      {/* Lo spazio sta fuori dallo span: dentro, il lettore di schermo direbbe «Segnalazioni3». */}
-                      {a === SEGNALAZIONI && aperte > 0 && (
-                        <>
-                          {' '}
-                          <span className="studio-conto">
-                            {aperte} <span className="nascosto">da prendere in carico</span>
-                          </span>
-                        </>
-                      )}
-                    </NavLink>
-                  </li>
-                ))}
+              {s.voci.map(({ a, testo, Icona }) => (
+                <li key={a}>
+                  <NavLink to={a} onClick={() => setAperto(false)}>
+                    <Icona aria-hidden="true" size={20} strokeWidth={1.75} />
+                    <span>{testo}</span>
+                    {/* Lo spazio sta fuori dallo span: dentro, il lettore di schermo direbbe «Segnalazioni3». */}
+                    {a === SEGNALAZIONI && aperte > 0 && (
+                      <>
+                        {' '}
+                        <span className="studio-conto">
+                          {aperte} <span className="nascosto">da prendere in carico</span>
+                        </span>
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
             </ul>
           </div>
         ))}

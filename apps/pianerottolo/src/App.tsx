@@ -17,6 +17,7 @@ const DocumentiStudio = lazy(() => import('./pages/studio/LayoutStudio').then((m
 const Residenti = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Residenti })));
 const Richieste = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Richieste })));
 const PaginaPubblica = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.PaginaPubblica })));
+const Dipendenti = lazy(() => import('./pages/studio/LayoutStudio').then((m) => ({ default: m.Dipendenti })));
 
 export default function App() {
   const { profilo, caricamento } = useProfilo();
@@ -91,6 +92,19 @@ export default function App() {
             profilo?.ruolo === 'titolare' ? (
               <Suspense fallback={<p role="status">Un momento…</p>}>
                 <PaginaPubblica />
+              </Suspense>
+            ) : (
+              <Navigate to="/studio/panoramica" replace />
+            )
+          }
+        />
+        {/* Come la pagina pubblica: solo il titolare. Il database lo controlla comunque (elenco_staff). */}
+        <Route
+          path="dipendenti"
+          element={
+            profilo?.ruolo === 'titolare' ? (
+              <Suspense fallback={<p role="status">Un momento…</p>}>
+                <Dipendenti />
               </Suspense>
             ) : (
               <Navigate to="/studio/panoramica" replace />

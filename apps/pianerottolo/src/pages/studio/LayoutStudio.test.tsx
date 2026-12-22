@@ -45,6 +45,14 @@ describe('LayoutStudio: il menu laterale dell’area studio', () => {
     expect(menu.getByRole('link', { name: 'Pagina pubblica' }).getAttribute('href')).toBe('/studio/pagina-pubblica');
   });
 
+  test('titolare trova «Dipendenti» nella sezione «Studio»; dipendente no', () => {
+    const menu = mostra(giancarlo);
+    const studio = within(menu.getByRole('list', { name: 'Studio' }));
+    expect(studio.getByRole('link', { name: 'Dipendenti' }).getAttribute('href')).toBe('/studio/dipendenti');
+    cleanup();
+    expect(mostra(sara).queryByRole('link', { name: 'Dipendenti' })).toBeNull();
+  });
+
   test('la voce della rotta corrente ha aria-current="page"', () => {
     const menu = mostra(sara, '/studio/residenti');
     expect(menu.getByRole('link', { name: 'Residenti' }).getAttribute('aria-current')).toBe('page');
@@ -61,6 +69,7 @@ describe('LayoutStudio: il menu laterale dell’area studio', () => {
       'Residenti',
       'Richieste di prova',
       'Pagina pubblica',
+      'Dipendenti',
     ]);
     for (const voce of voci) {
       expect(voce.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');

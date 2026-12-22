@@ -357,3 +357,18 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **Verificato in Chrome**, con un dipendente di prova invitato da script: link dell'email → modulo con l'email giusta; password ripetuta diversa → errore sotto il campo, focus lì e `aria-invalid`; password corretta → panoramica da «Carla Prova, Dipendente»; lo stesso link riaperto → «Il link non vale più». Un'estensione di Chrome copriva i campi password, quindi l'invio è stato fatto con `form.requestSubmit()`. Il dipendente e la sua email sono stati tolti; la sessione del titolare è stata ripristinata.
 - **Suite completa: 321/321**, `tsc` della PWA senza errori. In due giri precedenti è fallito un test diverso ogni volta, senza legame con questa modifica: quello dell'email subito dopo il riavvio di Supabase (Auth non ancora pronto) e quello della vetrina sui prezzi, che si scontra con `isolamento.test.ts` quando gira in parallelo.
 - **Nota sul commit:** il lavoro del passo 5 è finito nel commit `c1cb966` con il messaggio del passo 4.
+
+## 2026-12-22 — Gestione utenti (passo 6): la pagina Dipendenti
+
+- **IA:** prima i test in rosso (7 in `lib/dipendenti.test.ts`, 16 di componente in `Dipendenti.test.tsx`, 1 nel menu), poi la pagina `/studio/dipendenti`. La vede solo il titolare: la voce del menu, la rotta (come «Pagina pubblica») e il database (`elenco_staff`) lo controllano tutti e tre.
+- **Cosa c'è:** l'elenco con nome, email e stato («Titolare», «Attivo», «Invito in attesa»); «Aggiungi dipendente» (nome ed email, nel nome entrano solo lettere); «Reinvia invito» per chi non è ancora entrato; «Rimuovi» con un dialogo che dice cosa succede. Sulla riga del titolare non ci sono azioni.
+- **Decisioni dell'IA, da rivedere:**
+  - la voce sta in una sezione nuova del menu, «Studio»: in «Colleghi» ci sono gli altri amministratori, cioè i possibili clienti;
+  - una sezione del menu senza voci per quel ruolo non mostra nemmeno il titolo, così il dipendente non vede «Studio» vuoto;
+  - se la persona viene creata ma l'email non parte, il dialogo resta aperto e lo dice, con «Riprova a mandare l'email»: si rimanda, non si ricrea;
+  - un'email già usata resta nel modulo, con l'errore sotto il campo e il focus lì;
+  - il controllo dell'email nel browser è lo stesso della funzione SQL: serve solo a dirlo prima.
+- **Test cambiato:** quello che elenca tutte le voci del menu del titolare ora ha anche «Dipendenti». Non è un test indebolito: la voce in più è il comportamento nuovo.
+- **Verificato in Chrome**, da titolare: errori del modulo vuoto con il focus sul nome; la cifra nel nome rifiutata con la spiegazione; email senza dominio fermata; email di Sara rifiutata come già usata; dipendente di prova aggiunto (avviso, riga «Invito in attesa», focus di nuovo su «Aggiungi dipendente»); invito rimandato; dipendente tolto dopo la conferma, con il focus su «Aggiungi dipendente» perché la riga sparisce. A 375 px (in un iframe) nome ed email stanno sopra, stato e pulsanti sotto. Il dipendente di prova e le sue due email sono stati cancellati. Durante la prova il server di sviluppo dell'utente si era fermato: l'IA ne ha avviato uno per la prova e poi l'ha chiuso.
+- **Corretto dopo la prima prova nel browser:** lo stato non era allineato tra le righe (il titolare non ha pulsanti, quindi la sua griglia era diversa). Ora le colonne hanno larghezza fissa.
+- **Suite completa: 345/345**, `tsc` della PWA senza errori.

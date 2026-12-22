@@ -1,0 +1,31 @@
+/* Dipendenti: poche persone, quindi righe ariose. Colonne fisse: lo stato resta allineato anche sulla riga del titolare, che non ha pulsanti.
+   Pulsanti e dialoghi vengono da studio.css e residenti.css. */
+.dp { max-width: 960px; }
+.dp p { margin: 0; }
+.dp-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.studio .dp-testa h1 { margin: 0 0 4px; }
+.dp-nota { display: block; color: var(--s-secondario); font-size: 15px; overflow-wrap: anywhere; }
+
+.dp-lista { list-style: none; margin: 0; padding: 0 20px; background: #fff; border: 1px solid var(--s-bordo); border-radius: var(--s-raggio); box-shadow: var(--ombra); }
+.dp-lista li {
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px 290px; align-items: center; gap: 8px 16px;
+  min-height: 72px; padding: 12px 0; border-bottom: 1px solid var(--s-bordo);
+}
+.dp-lista li:last-child { border-bottom: 0; }
+.dp-lista strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.dp-azioni { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* Lo stato si legge dalla parola; il colore aiuta solo a scorrere l'elenco. */
+.dp-stato { justify-self: start; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.dp-stato.titolare { color: var(--primario); background: var(--primario-chiaro); }
+.dp-stato.attivo { color: var(--ok); background: #e7f3e8; }
+.dp-stato.attesa { color: var(--attesa); background: #fbf0dc; }
+
+.dp-vuoto { margin-top: 16px !important; padding: 20px; color: var(--s-secondario); border: 1px dashed var(--s-bordo); border-radius: var(--s-raggio); }
+
+/* Sul telefono: nome sopra, poi stato e pulsanti sulla stessa riga. */
+@media (max-width: 760px) {
+  .dp-lista { padding: 0 16px; }
+  .dp-lista li { grid-template-columns: auto minmax(0, 1fr); }
+  .dp-lista li > div:first-child { grid-column: 1 / -1; }
+}
