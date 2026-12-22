@@ -380,3 +380,16 @@ Una voce per task: cosa ha fatto l'IA, cosa ha deciso l'utente (compreso ciò ch
 - **`docs/gdpr.md`:** togliere un dipendente cancella subito il suo account (registro e tabella delle richieste); la password la sceglie solo la persona; tra i fornitori e le cose da fare prima dei dati veri, il servizio di invio email (SMTP), perché quello incluso in Supabase è solo per le prove.
 - **Relazione:** in 7.5 ora si dice che residenti e dipendenti si gestiscono dall'app, mentre palazzine, correzione dei nomi e dati dei colleghi passano ancora dal pannello; che gli inviti sono stati provati solo in locale; che con il doppio dei residenti manca un caricamento da elenco. In 7.8 la consegna parte dall'utenza del titolare e dal servizio email. Numero dei test aggiornato (345). PDF rigenerato, sempre 14 pagine.
 - **Da verificare a mano dall'utente:** la rilettura delle frasi nuove della relazione, scritte in prima persona.
+
+## 2026-12-22 — Gestione utenti (passo 8): palazzine nuove dall'app
+
+- **Utente:** ha chiesto di poter creare una palazzina dall'app, come ultima cosa della sessione.
+- **IA:** prima i test in rosso (4 di integrazione, 3 della logica, 4 di componente), poi la migrazione `20261222000002_palazzine_nuove.sql`: la regola RLS che lascia aggiungere palazzine solo allo studio, nome e indirizzo non vuoti, e un nome unico anche con maiuscole o spazi diversi. Il test «il residente non può aggiungere» era già verde prima: resta come guardia, perché la regola nuova non deve aprire anche a lui.
+- **Interfaccia:** in «Residenti», accanto a «Nuovo residente», il pulsante «Nuova palazzina» apre un dialogo con nome e indirizzo. Qui cifre e virgole sono ammesse, perché servono («Via Milano 12, Brescia»).
+- **Decisioni dell'IA, da rivedere:**
+  - la può aggiungere tutto lo studio, come i residenti;
+  - dall'app si aggiunge soltanto: cambiare o togliere una palazzina resta dal pannello, perché toglierla cancellerebbe con lei documenti e segnalazioni;
+  - appena aggiunta, la palazzina è già scelta nel filtro della pagina, quindi «Nuovo residente» la trova spuntata.
+- **Verificato in Chrome**, da titolare: errori del modulo vuoto, nome già usato scritto in minuscolo e rifiutato, palazzina di prova aggiunta (avviso, filtro su di lei, «Nessun residente in questa palazzina», focus di nuovo su «Nuova palazzina»), «Nuovo residente» con la palazzina già spuntata; a 375 px i due pulsanti vanno uno sotto l'altro. La palazzina di prova è stata cancellata.
+- **Relazione:** 7.5 e numero dei test aggiornati, PDF rigenerato.
+- **Suite completa: 356/356**, `tsc` della PWA senza errori.

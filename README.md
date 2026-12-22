@@ -39,7 +39,7 @@ In locale nessuna email esce dal computer: gli inviti dei dipendenti arrivano in
 ## Cosa provare
 
 1. **Residente.** Apri il link di Maria Rossi (ROSSI01), con la vista telefono del browser: vede solo i documenti di Via Milano 12. Con «Segnala un guasto» manda una descrizione e fino a 6 foto.
-2. **Studio.** In una finestra in incognito entra come Sara: la «Panoramica» mostra quanti guasti aspettano. In «Segnalazioni» trova quella nuova, la prende in carico e pubblica un documento. In «Residenti» aggiunge un residente nuovo e stampa la sua lettera con il QR, oppure ne cambia le palazzine.
+2. **Studio.** In una finestra in incognito entra come Sara: la «Panoramica» mostra quanti guasti aspettano. In «Segnalazioni» trova quella nuova, la prende in carico e pubblica un documento. In «Residenti» aggiunge una palazzina o un residente nuovo e stampa la sua lettera con il QR, oppure ne cambia le palazzine.
 3. **Titolare.** Entra come Giancarlo, apri «Pagina pubblica», cambia un prezzo e salva. Ricarica la vetrina: il prezzo è già quello nuovo.
 4. **Collega.** Nella vetrina premi la tua fascia, poi compila «Provalo gratis». La richiesta compare nello studio, in «Richieste di prova».
 5. **Dipendente nuovo.** Come Giancarlo apri «Dipendenti» e aggiungi una persona con un'email qualsiasi. Apri Mailpit, poi il pulsante dell'email: scegli una password (almeno 10 caratteri) ed entri come lei. Nel suo menu «Dipendenti» non c'è. Con «Rimuovi» il titolare la toglie e lei non entra più.

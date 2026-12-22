@@ -3,6 +3,7 @@
 .rs p { margin: 0; }
 .rs-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
 .studio .rs-testa h1 { margin: 0; }
+.rs-testa-azioni { display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .rs-filtri { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 20px; }
 .rs-nota { color: var(--s-secondario); font-size: 15px; }
 

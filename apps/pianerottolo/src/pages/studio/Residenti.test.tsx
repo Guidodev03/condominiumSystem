@@ -6,11 +6,15 @@ const rigeneraCodice = vi.fn();
 const creaResidente = vi.fn();
 const impostaPalazzine = vi.fn();
 const caricaPalazzineMie = vi.fn();
+const creaPalazzina = vi.fn();
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
 vi.mock('../../lib/segnalazioni', () => ({
   caricaPalazzineMie: (...a: unknown[]) => caricaPalazzineMie(...a),
+}));
+vi.mock('../../lib/palazzine', () => ({
+  creaPalazzina: (...a: unknown[]) => creaPalazzina(...a),
 }));
 vi.mock('../../lib/residenti', async (originale) => ({
   ...(await originale<typeof import('../../lib/residenti')>()),
@@ -274,5 +278,60 @@ describe('Residenti: palazzine di un residente', () => {
     expect((await d.findByRole('alert')).textContent).toMatch(/non salvate.*riprova/i);
     expect(casella('Residenza Gramsci').checked).toBe(true);
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+});
+
+describe('Residenti: nuova palazzina', () => {
+  const apri = async () => {
+    render(<Residenti />);
+    await screen.findByText('Maria Rossi');
+    fireEvent.click(screen.getByRole('button', { name: 'Nuova palazzina' }));
+    return within(screen.getByRole('dialog', { name: 'Nuova palazzina' }));
+  };
+  const compila = (d: ReturnType<typeof within>, nome: string, indirizzo: string) => {
+    fireEvent.change(d.getByLabelText('Nome'), { target: { value: nome } });
+    fireEvent.change(d.getByLabelText('Indirizzo'), { target: { value: indirizzo } });
+  };
+
+  test('senza nome né indirizzo non salva e dice cosa manca', async () => {
+    const d = await apri();
+    fireEvent.click(d.getByRole('button', { name: 'Aggiungi palazzina' }));
+    expect(d.getByText('Scrivi il nome della palazzina.')).toBeTruthy();
+    expect(d.getByText('Scrivi l’indirizzo.')).toBeTruthy();
+    expect(document.activeElement).toBe(d.getByLabelText('Nome'));
+    expect(creaPalazzina).not.toHaveBeenCalled();
+  });
+
+  test('aggiunta, la palazzina è già scelta nel filtro: il prossimo residente nasce lì', async () => {
+    const nuova = { id: 'roma', nome: 'Condominio Via Roma 5' };
+    creaPalazzina.mockResolvedValue(nuova);
+    const d = await apri();
+    caricaPalazzineMie.mockResolvedValue([...PALAZZINE, nuova]);
+    compila(d, ' Condominio Via Roma 5 ', ' Via Roma 5, Brescia ');
+    fireEvent.click(d.getByRole('button', { name: 'Aggiungi palazzina' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(creaPalazzina).toHaveBeenCalledWith('Condominio Via Roma 5', 'Via Roma 5, Brescia');
+    expect(toast.success).toHaveBeenCalledWith('Condominio Via Roma 5 aggiunta');
+    await waitFor(() => expect((screen.getByLabelText('Palazzina') as HTMLSelectElement).value).toBe('roma'));
+    fireEvent.click(screen.getByRole('button', { name: 'Nuovo residente' }));
+    expect((within(screen.getByRole('dialog')).getByLabelText('Condominio Via Roma 5') as HTMLInputElement).checked).toBe(true);
+  });
+
+  test('un nome già usato resta nel modulo con l’errore sotto il campo', async () => {
+    creaPalazzina.mockResolvedValue('nome-usato');
+    const d = await apri();
+    compila(d, 'Condominio Via Milano 12', 'Via Milano 12');
+    fireEvent.click(d.getByRole('button', { name: 'Aggiungi palazzina' }));
+    expect(await d.findByText('C’è già una palazzina con questo nome.')).toBeTruthy();
+    expect(d.getByLabelText('Nome').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('senza rete lo dice e lascia riprovare', async () => {
+    creaPalazzina.mockRejectedValue(new Error('rete'));
+    const d = await apri();
+    compila(d, 'Condominio Via Roma 5', 'Via Roma 5');
+    fireEvent.click(d.getByRole('button', { name: 'Aggiungi palazzina' }));
+    expect((await d.findByRole('alert')).textContent).toContain('Controlla la rete');
+    expect(d.getByRole('button', { name: 'Riprova' })).toBeTruthy();
   });
 });

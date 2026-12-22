@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { UserPlus } from 'lucide-react';
+import { Building2, UserPlus } from 'lucide-react';
 import type { Palazzina } from '../../lib/documenti';
 import { cercaResidenti, rigeneraCodice, type ResidenteStudio } from '../../lib/residenti';
 import { caricaPalazzineMie } from '../../lib/segnalazioni';
 import DatiResidente from './DatiResidente';
 import { LetteraPronta, preparaLettera, useAvvisoStampa } from './Lettera';
+import NuovaPalazzina from './NuovaPalazzina';
 import NuovoResidente from './NuovoResidente';
 import PalazzineResidente from './PalazzineResidente';
 import './residenti.css';
@@ -25,6 +26,7 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
   const [dati, setDati] = useState<ResidenteStudio | null>(null);
   const [traslocato, setTraslocato] = useState<ResidenteStudio | null>(null);
   const [nuovo, setNuovo] = useState(false);
+  const [nuovaPalazzina, setNuovaPalazzina] = useState(false);
   const origine = useRef<HTMLElement | null>(null);
   const giro = useRef(0);
 
@@ -62,16 +64,28 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
     <div className="rs">
       <div className="rs-testa">
         <h1>Residenti</h1>
-        <button
-          type="button"
-          className="pulsante"
-          onClick={() => {
-            ricordaOrigine();
-            setNuovo(true);
-          }}
-        >
-          <UserPlus aria-hidden="true" size={18} /> Nuovo residente
-        </button>
+        <div className="rs-testa-azioni">
+          <button
+            type="button"
+            className="pulsante secondario"
+            onClick={() => {
+              ricordaOrigine();
+              setNuovaPalazzina(true);
+            }}
+          >
+            <Building2 aria-hidden="true" size={18} /> Nuova palazzina
+          </button>
+          <button
+            type="button"
+            className="pulsante"
+            onClick={() => {
+              ricordaOrigine();
+              setNuovo(true);
+            }}
+          >
+            <UserPlus aria-hidden="true" size={18} /> Nuovo residente
+          </button>
+        </div>
       </div>
 
       <div className="rs-filtri" role="search">
@@ -186,6 +200,19 @@ export default function Residenti({ titolare = false }: { titolare?: boolean }) 
           onFine={(salvato) => {
             setTraslocato(null);
             if (salvato) cerca(); // la riga mostra le palazzine nuove
+          }}
+          onCloseAutoFocus={tornaAllOrigine}
+        />
+      )}
+
+      {nuovaPalazzina && (
+        <NuovaPalazzina
+          onFine={(creata) => {
+            setNuovaPalazzina(false);
+            if (!creata) return;
+            // Subito nell'elenco e scelta nel filtro: «Nuovo residente» la trova già spuntata.
+            setPalazzine((tutte) => [...tutte, creata].sort((a, b) => a.nome.localeCompare(b.nome, 'it')));
+            setPalazzina(creata.id);
           }}
           onCloseAutoFocus={tornaAllOrigine}
         />

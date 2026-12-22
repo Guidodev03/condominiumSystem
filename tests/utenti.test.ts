@@ -226,3 +226,38 @@ describe('dipendenti', () => {
     expect((await servizio.from('profili').select('user_id').eq('user_id', id)).data).toHaveLength(1);
   });
 });
+
+describe('palazzine nuove', () => {
+  const servizio = clienteServizio();
+  const NOME = 'Condominio Via Prova 1';
+  afterAll(async () => void (await servizio.from('palazzine').delete().ilike('nome', 'Condominio Via Prova%')));
+
+  test('lo studio aggiunge una palazzina e la trova subito nell’elenco', async () => {
+    const sara = await clienteStaff(SARA);
+    const { data, error } = await sara.from('palazzine').insert({ nome: NOME, indirizzo: 'Via Prova 1, Brescia' }).select('id, nome').single();
+    expect(error).toBeNull();
+    expect(data!.nome).toBe(NOME);
+    const { data: elenco } = await sara.from('palazzine').select('id');
+    expect(elenco!.map((p) => p.id)).toContain(data!.id);
+  });
+
+  test('un residente non può aggiungere palazzine', async () => {
+    const rossi = await clienteResidente('ROSSI01');
+    const { error } = await rossi.from('palazzine').insert({ nome: 'Condominio Via Prova 2', indirizzo: 'Via Prova 2' });
+    expect(error?.code).toBe('42501');
+  });
+
+  test('due palazzine con lo stesso nome no, anche con maiuscole diverse', async () => {
+    const sara = await clienteStaff(SARA);
+    const { error } = await sara.from('palazzine').insert({ nome: ' condominio via milano 12 ', indirizzo: 'Via Milano 12' });
+    expect(error?.code).toBe('23505');
+  });
+
+  test('nome e indirizzo non possono essere vuoti', async () => {
+    const sara = await clienteStaff(SARA);
+    for (const riga of [{ nome: '  ', indirizzo: 'Via Prova 3' }, { nome: 'Condominio Via Prova 3', indirizzo: ' ' }]) {
+      const { error } = await sara.from('palazzine').insert(riga);
+      expect(error?.code).toBe('23514');
+    }
+  });
+});

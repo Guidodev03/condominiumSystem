@@ -260,7 +260,7 @@ Quattro pezzi. I primi due sono il codice di questo progetto: stanno nello stess
 
 - **Non è online.** Tutto gira in locale, come la scheda permette. I link e i QR delle lettere portano a `localhost`, quindi l'app dei residenti non l'ho provata su un telefono vero, solo nella vista telefono di Chrome.
 - **Un solo studio.** Le tabelle non sanno a quale studio appartengono: per far provare un collega serve un'altra installazione.
-- **Le palazzine nuove si creano solo dal pannello di Supabase.** Dall'app lo studio aggiunge un residente e stampa la sua lettera, cambia le sue palazzine e crea un codice nuovo; il titolare aggiunge e toglie i dipendenti. Dal pannello si fanno ancora anche la correzione di un nome e la cancellazione dei dati di un collega.
+- **Alcune modifiche passano ancora dal pannello di Supabase.** Dall'app lo studio aggiunge palazzine e residenti, stampa le lettere, cambia le palazzine di un residente e crea un codice nuovo; il titolare aggiunge e toglie i dipendenti. Dal pannello restano: cambiare o togliere una palazzina (toglierla cancellerebbe anche documenti e segnalazioni), correggere un nome e cancellare i dati di un collega.
 - **Le email di invito dei dipendenti le ho provate solo in locale**, dove arrivano in Mailpit. Online serve un servizio di invio email (SMTP): quello incluso in Supabase è solo per le prove.
 - **iPhone:** le foto partono solo con l'app aperta.
 - **I documenti non si aprono senza rete.**
@@ -314,7 +314,7 @@ La correzione è `ignoreDuplicates`, cioè «inserisci, e se c'è già non fare 
   - le FAQ di pdf.js, per i browser supportati dalla versione legacy;
   - l'output reale di `supabase status`, per i nomi delle chiavi;
   - il codice di supabase-js sul rinnovo dell'accesso: senza rete può aspettare fino a 30 secondi, per questo la schermata iniziale non lo aspetta.
-- **Test:** 345 automatici, scritti prima del codice. Due prove di sabotaggio per vedere che i test servono davvero:
+- **Test:** 356 automatici, scritti prima del codice. Due prove di sabotaggio per vedere che i test servono davvero:
   - regola dei documenti aperta a tutti → 3 test rossi;
   - tolto il salvataggio delle foto già inviate → 2 test rossi.
 - **Prove a mano:**
@@ -355,7 +355,7 @@ La correzione è `ignoreDuplicates`, cioè «inserisci, e se c'è già non fare 
   - 43 segnalazioni finte per il grafico della «Panoramica»;
   - foto da 11,5 MB (4000×3000) ridotte a circa 430 KB;
   - 4 foto da 2,9 MB arrivate in 1,5 secondi al ritorno della rete (rete locale);
-  - 345 test automatici.
+  - 356 test automatici.
 
 > **Accessibilità e prestazioni: una cosa che hai misurato o verificato, con il risultato.**
 
