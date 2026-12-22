@@ -30,15 +30,19 @@ La prima volta `npm run setup` scarica le immagini Docker: può volerci qualche 
 | Studio | http://localhost:5173/studio/login |
 | Residenti | con i link di [CREDENZIALI.md](CREDENZIALI.md) |
 | Database (Supabase Studio) | http://localhost:54323 |
+| Email di prova (Mailpit) | http://localhost:54324 |
 
 Link dei residenti, email e password sono in [CREDENZIALI.md](CREDENZIALI.md).
+
+In locale nessuna email esce dal computer: gli inviti dei dipendenti arrivano in Mailpit.
 
 ## Cosa provare
 
 1. **Residente.** Apri il link di Maria Rossi (ROSSI01), con la vista telefono del browser: vede solo i documenti di Via Milano 12. Con «Segnala un guasto» manda una descrizione e fino a 6 foto.
-2. **Studio.** In una finestra in incognito entra come Sara: la «Panoramica» mostra quanti guasti aspettano. In «Segnalazioni» trova quella nuova, la prende in carico, pubblica un documento, crea una nuova lettera con il QR.
+2. **Studio.** In una finestra in incognito entra come Sara: la «Panoramica» mostra quanti guasti aspettano. In «Segnalazioni» trova quella nuova, la prende in carico e pubblica un documento. In «Residenti» aggiunge un residente nuovo e stampa la sua lettera con il QR, oppure ne cambia le palazzine.
 3. **Titolare.** Entra come Giancarlo, apri «Pagina pubblica», cambia un prezzo e salva. Ricarica la vetrina: il prezzo è già quello nuovo.
 4. **Collega.** Nella vetrina premi la tua fascia, poi compila «Provalo gratis». La richiesta compare nello studio, in «Richieste di prova».
+5. **Dipendente nuovo.** Come Giancarlo apri «Dipendenti» e aggiungi una persona con un'email qualsiasi. Apri Mailpit, poi il pulsante dell'email: scegli una password (almeno 10 caratteri) ed entri come lei. Nel suo menu «Dipendenti» non c'è. Con «Rimuovi» il titolare la toglie e lei non entra più.
 
 Per vedere la «Panoramica» con il grafico pieno: `npm run guasti-demo` aggiunge segnalazioni finte (senza foto) sulle ultime 8 settimane; `npm run guasti-demo -- --togli` le cancella.
 
@@ -64,7 +68,7 @@ npm run preview -w apps/pianerottolo
 npm test
 ```
 
-Supabase deve essere avviato. I test di integrazione parlano con il database vero, anche per verificare che un residente non legga i documenti di un'altra palazzina. Alcuni contano i dati di prova: se hai pubblicato documenti o creato nuovi codici, prima lancia `npm run reset`.
+Supabase deve essere avviato. I test di integrazione parlano con il database vero, anche per verificare che un residente non legga i documenti di un'altra palazzina. Girano un file alla volta, perché usano tutti lo stesso database; il test dell'invito legge l'email in Mailpit. Alcuni contano i dati di prova: se hai pubblicato documenti o creato nuovi codici, prima lancia `npm run reset`.
 
 ## Privacy
 
@@ -98,6 +102,7 @@ Senza configurarlo tutto funziona: la richiesta si salva e compare in «Richiest
 - **`Cannot connect to the Docker daemon`**: avvia Docker e rilancia `npm run setup`.
 - **`port is already allocated`**: un altro programma, o un altro progetto Supabase, usa le stesse porte. Fermalo e riprova.
 - **L'app dice che manca la rete, ma la rete c'è**: Supabase è fermo, lancia `npx supabase start`.
+- **Dopo un aggiornamento del progetto l'invito non arriva o la password viene rifiutata**: applica le migrazioni con `npx supabase migration up`, poi riavvia Supabase (`npx supabase stop` e `npx supabase start`) perché legga `supabase/config.toml`. I dati restano.
 
 ## Limiti della versione locale
 
