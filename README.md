@@ -1,10 +1,49 @@
 # Il Pianerottolo
 
-Due applicazioni e un solo database (Scheda progetto 03, Studio Marelli & Bonetti):
+**I residenti di un condominio leggono i documenti dell'assemblea e segnalano i guasti dal telefono, anche nel garage senza campo. Lo studio che amministra le palazzine li gestisce da un solo posto.**
 
-- **PWA** (`apps/pianerottolo`, Vite + React): i residenti leggono i documenti dell'ultima assemblea e segnalano i guasti con le foto; lo studio li gestisce.
-- **Vetrina** (`apps/vetrina`, Astro): la pagina pubblica con i prezzi e la richiesta di prova gratuita.
-- **Supabase** (`supabase/`): database, accessi e file. Gira in locale con Docker.
+*An app for a firm that manages apartment buildings: residents read meeting documents and report faults with photos, even offline. Docs are in Italian.*
+
+Progetto sviluppato sulla Scheda progetto 03 (Studio Marelli & Bonetti), con dati di prova. Gira in locale: non è online.
+
+[Avvio](#avvio) · [Cosa provare](#cosa-provare) · [Test](#test) · [Relazione tecnica](docs/relazione.md) · [Registro IA](docs/registro-ia.md)
+
+## Cosa fa
+
+| Chi | Cosa può fare |
+|---|---|
+| **Residente** | Entra con il QR della lettera, senza password. Legge i documenti della sua palazzina e segnala un guasto con un massimo di 6 foto. Se manca la rete, la segnalazione resta in coda e parte da sola quando torna. |
+| **Dipendente dello studio** | Prende in carico i guasti, pubblica i documenti, aggiunge palazzine e residenti e stampa le loro lettere con il QR. |
+| **Titolare** | In più, gestisce i dipendenti e cambia prezzi e testo della pagina pubblica. |
+| **Collega interessato** | Nella vetrina trova il prezzo della sua fascia e chiede una prova gratuita. |
+
+## Com'è fatto
+
+| Pezzo | Tecnologia | Ruolo |
+|---|---|---|
+| [`apps/pianerottolo`](apps/pianerottolo) | React, TypeScript, Vite, PWA | App installabile per residenti e studio |
+| [`apps/vetrina`](apps/vetrina) | Astro su Node | Pagina pubblica con i prezzi e la richiesta di prova |
+| [`supabase`](supabase) | Postgres, accessi e file | Unico database per le due applicazioni; in locale gira con Docker |
+
+```text
+ Telefono del residente,            Telefono del collega
+ computer dello studio                       │
+          │                                  ▼
+  App (file statici)              Vetrina (server Node) ──► Telegram
+          │ token dell'utente                │
+          ▼                                  ▼
+ ┌─────────────────────────── Supabase ────────────────────────────┐
+ │  database con le regole · utenze · archivio privato PDF e foto  │
+ └─────────────────────────────────────────────────────────────────┘
+```
+
+Tre scelte che spiegano il resto, motivate nella [relazione](docs/relazione.md#74-le-scelte-tecniche-una-per-una):
+
+- **I permessi stanno nel database** (Row Level Security), non nell'interfaccia: un residente non legge i documenti di un'altra palazzina nemmeno chiamando l'API a mano. Lo verificano [test contro il database vero](tests/isolamento.test.ts).
+- **Le foto passano da una coda sul telefono**, così una segnalazione fatta senza rete non si perde.
+- **La vetrina legge i prezzi a ogni visita**: il titolare li cambia da solo, senza pubblicare codice.
+
+Cosa manca e dove si romperebbe per primo è scritto nella relazione, al punto [7.5](docs/relazione.md#75-quello-che-non-hai-fatto).
 
 ## Requisiti
 
